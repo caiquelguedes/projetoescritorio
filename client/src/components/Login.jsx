@@ -9,12 +9,20 @@ const INICIAIS = {
   administrador: 'A',
 }
 
+const SENHA_DEMO = 'senha123'
+
 export default function Login({ usuarios, onLogin, erro, conectando }) {
-  const [credencial, setCredencial] = useState('')
+  const [cpf, setCpf] = useState('')
+  const [senha, setSenha] = useState('')
 
   function enviar(evento) {
     evento.preventDefault()
-    if (credencial.trim()) onLogin(credencial.trim())
+    if (cpf.trim() && senha) onLogin(cpf.trim(), senha)
+  }
+
+  function preencher(usuario) {
+    setCpf(usuario.cpf)
+    setSenha(SENHA_DEMO)
   }
 
   return (
@@ -57,26 +65,42 @@ export default function Login({ usuarios, onLogin, erro, conectando }) {
 
       <section className="login__cartao">
         <h2>Acessar o sistema</h2>
-        <p className="texto-suave">Use sua matrícula ou SIAPE.</p>
+        <p className="texto-suave">Use seu CPF e senha.</p>
 
         <form onSubmit={enviar}>
-          <label htmlFor="credencial">Matrícula / SIAPE</label>
+          <label htmlFor="cpf">CPF</label>
           <input
-            id="credencial"
-            value={credencial}
-            onChange={(evento) => setCredencial(evento.target.value)}
-            placeholder="Ex.: 2023123456"
+            id="cpf"
+            value={cpf}
+            onChange={(evento) => setCpf(evento.target.value)}
+            placeholder="000.000.000-00"
+            inputMode="numeric"
             autoComplete="username"
+            disabled={conectando}
+          />
+          <label htmlFor="senha">Senha</label>
+          <input
+            id="senha"
+            type="password"
+            value={senha}
+            onChange={(evento) => setSenha(evento.target.value)}
+            placeholder="••••••••"
+            autoComplete="current-password"
+            disabled={conectando}
           />
           {erro && <p className="alerta alerta--erro">{erro}</p>}
-          <button className="botao botao--primario botao--largo" disabled={conectando || !credencial.trim()}>
+          <button
+            className="botao botao--primario botao--largo"
+            disabled={conectando || !cpf.trim() || !senha}
+          >
             {conectando ? 'Entrando...' : 'Entrar'}
           </button>
         </form>
 
         <div className="login__separador">
-          <span>ou entre como (demonstração)</span>
+          <span>ou preencha como (demonstração)</span>
         </div>
+        <p className="texto-suave">Senha de demonstração: {SENHA_DEMO}.</p>
 
         <div className="perfis-rapidos">
           {usuarios.map((usuario) => (
@@ -84,9 +108,9 @@ export default function Login({ usuarios, onLogin, erro, conectando }) {
               key={usuario.id}
               type="button"
               className="perfil-rapido"
-              onClick={() => onLogin(usuario.credencial)}
+              onClick={() => preencher(usuario)}
               disabled={conectando}
-              title={`Credencial: ${usuario.credencial}`}
+              aria-label={`Preencher CPF e senha de ${usuario.nome}`}
             >
               <span className={`avatar avatar--${usuario.perfil}`}>
                 {INICIAIS[usuario.perfil] ?? '?'}

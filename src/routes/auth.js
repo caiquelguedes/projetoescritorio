@@ -12,16 +12,20 @@ router.get('/usuarios', (req, res) => {
 })
 
 router.post('/login', (req, res) => {
-  const credencial = textoObrigatorio(req.body?.credencial, 'credencial')
-  const usuario = store.usuarioPorCredencial(credencial)
+  const cpf = textoObrigatorio(req.body?.cpf, 'CPF').replace(/\D/g, '')
+  const senha = textoObrigatorio(req.body?.senha, 'senha')
 
-  if (!usuario) {
-    return res.status(404).json({
-      erro: 'Credencial não encontrada. Use uma das credenciais de demonstração.',
-    })
+  if (cpf.length !== 11) {
+    return res.status(400).json({ erro: 'O CPF deve conter 11 dígitos.' })
   }
 
-  return res.json({ token: usuario.id, usuario: store.usuarioPorId(usuario.id) })
+  const usuario = store.verificarCredenciais(cpf, senha)
+
+  if (!usuario) {
+    return res.status(401).json({ erro: 'CPF ou senha inválidos.' })
+  }
+
+  return res.json({ token: usuario.id, usuario })
 })
 
 router.get('/eu', autenticar, (req, res) => {

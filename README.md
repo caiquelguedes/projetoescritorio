@@ -27,18 +27,20 @@ Para testar o fluxo completo da API:
 npm test
 ```
 
-## Perfis de demonstração
+## Pessoas fictícias de demonstração
 
-Use o atalho na tela de login ou a credencial:
+O acesso é por **CPF e senha**. O CPF pode ser digitado com ou sem pontuação; a senha de demonstração é a mesma para todos: `senha123`. Os botões na tela de login preenchem automaticamente CPF e senha.
 
-| Perfil | Nome | Credencial |
+| Perfil | Nome | CPF |
 | --- | --- | --- |
-| Discente | Ana Beatriz Lima | `2023123456` |
-| Discente | João Pedro Alves | `2023987654` |
-| Docente | Prof. Carlos Eduardo Rocha | `1234567` |
-| Servidor | Marta Helena Souza | `7654321` |
-| CAEX | Equipe CAEX | `caex` |
-| Administrador | Administração EDAURDO | `admin` |
+| Discente | Ana Beatriz Lima | `111.444.777-35` |
+| Discente | João Pedro Alves | `123.456.789-09` |
+| Docente | Prof. Carlos Eduardo Rocha | `987.654.321-00` |
+| Servidor | Marta Helena Souza | `456.789.123-64` |
+| CAEX | Equipe CAEX | `321.654.987-91` |
+| Administrador | Administração EDAURDO | `654.321.987-46` |
+
+Esses CPFs são fictícios e servem apenas ao protótipo. Em produção, a autenticação deve vir do SIGA/SSO.
 
 ## Fluxo implementado
 
@@ -64,5 +66,5 @@ scripts/smoke-test.js  teste de ponta a ponta
 ## Observações
 
 - Os dados ficam em memória e são reiniciados com o servidor. O ponto de troca é `src/store.js`.
-- Login, e-mails e certificados são simulados. A integração com o SIGA/BD da UFJF deve substituir `usuarioPorCredencial` e `registrarEmail`.
+- Login, e-mails e certificados são simulados. A integração com o SIGA/BD da UFJF deve substituir `verificarCredenciais` e `registrarEmail`.
 - Em produção, rode `npm run build` em `client/`; a API passa a servir `client/dist` automaticamente.

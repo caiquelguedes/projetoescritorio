@@ -8,12 +8,17 @@ const {
 // Banco em memória (substituível pelo BD da UFJF/SIGA depois).
 // ---------------------------------------------------------------------------
 
+// Pessoas fictícias para demonstração. A senha é a mesma para todas; em produção,
+// a autenticação deve vir do SIGA/SSO e a senha nunca deve ficar neste arquivo.
+const SENHA_DEMO = 'senha123'
+
 const usuarios = [
   {
     id: 'usr-ana',
     nome: 'Ana Beatriz Lima',
     perfil: PERFIL.DISCENTE,
-    credencial: '2023123456',
+    cpf: '11144477735',
+    senha: SENHA_DEMO,
     curso: 'Ciência da Computação',
     email: 'ana.lima@discente.ufjf.br',
   },
@@ -21,7 +26,8 @@ const usuarios = [
     id: 'usr-joao',
     nome: 'João Pedro Alves',
     perfil: PERFIL.DISCENTE,
-    credencial: '2023987654',
+    cpf: '12345678909',
+    senha: SENHA_DEMO,
     curso: 'Engenharia de Software',
     email: 'joao.alves@discente.ufjf.br',
   },
@@ -29,7 +35,8 @@ const usuarios = [
     id: 'usr-carlos',
     nome: 'Prof. Carlos Eduardo Rocha',
     perfil: PERFIL.DOCENTE,
-    credencial: '1234567',
+    cpf: '98765432100',
+    senha: SENHA_DEMO,
     departamento: 'Departamento de Computação',
     email: 'carlos.rocha@ufjf.br',
   },
@@ -37,7 +44,8 @@ const usuarios = [
     id: 'usr-marta',
     nome: 'Marta Helena Souza',
     perfil: PERFIL.SERVIDOR,
-    credencial: '7654321',
+    cpf: '45678912364',
+    senha: SENHA_DEMO,
     departamento: 'Pró-Reitoria de Extensão',
     email: 'marta.souza@ufjf.br',
   },
@@ -45,14 +53,16 @@ const usuarios = [
     id: 'usr-caex',
     nome: 'Equipe CAEX',
     perfil: PERFIL.CAEX,
-    credencial: 'caex',
+    cpf: '32165498791',
+    senha: SENHA_DEMO,
     email: 'caex@ufjf.br',
   },
   {
     id: 'usr-admin',
     nome: 'Administração EDAURDO',
     perfil: PERFIL.ADMINISTRADOR,
-    credencial: 'admin',
+    cpf: '65432198746',
+    senha: SENHA_DEMO,
     email: 'administracao@ufjf.br',
   },
 ]
@@ -149,12 +159,18 @@ const agora = () => new Date().toISOString()
 // Usuários
 // ---------------------------------------------------------------------------
 
+function dadosPublicos(usuario) {
+  if (!usuario) return undefined
+  const { senha, ...publico } = usuario
+  return publico
+}
+
 function listarUsuarios() {
-  return usuarios.map(({ id, nome, perfil, credencial, curso, departamento, email }) => ({
+  return usuarios.map(({ id, nome, perfil, cpf, curso, departamento, email }) => ({
     id,
     nome,
     perfil,
-    credencial,
+    cpf,
     curso,
     departamento,
     email,
@@ -162,12 +178,19 @@ function listarUsuarios() {
 }
 
 function usuarioPorId(id) {
-  return usuarios.find((usuario) => usuario.id === id)
+  return dadosPublicos(usuarios.find((usuario) => usuario.id === id))
 }
 
-function usuarioPorCredencial(credencial) {
-  const chave = String(credencial ?? '').trim().toLowerCase()
-  return usuarios.find((usuario) => usuario.credencial.toLowerCase() === chave)
+function normalizarCpf(valor) {
+  return String(valor ?? '').replace(/\D/g, '')
+}
+
+function verificarCredenciais(cpf, senha) {
+  const numero = normalizarCpf(cpf)
+  if (!numero || typeof senha !== 'string' || !senha) return undefined
+
+  const usuario = usuarios.find((item) => item.cpf === numero && item.senha === senha)
+  return dadosPublicos(usuario)
 }
 
 // ---------------------------------------------------------------------------
@@ -354,14 +377,14 @@ function buscarCertificado(codigo) {
 function resumoDoUsuario(id) {
   const usuario = usuarioPorId(id)
   if (!usuario) return undefined
-  const { id: usuarioId, nome, perfil, credencial, email, curso, departamento } = usuario
-  return { id: usuarioId, nome, perfil, credencial, email, curso, departamento }
+  const { id: usuarioId, nome, perfil, email, curso, departamento } = usuario
+  return { id: usuarioId, nome, perfil, email, curso, departamento }
 }
 
 module.exports = {
   listarUsuarios,
   usuarioPorId,
-  usuarioPorCredencial,
+  verificarCredenciais,
   listarProjetos,
   listarProjetosDoMural,
   buscarProjeto,

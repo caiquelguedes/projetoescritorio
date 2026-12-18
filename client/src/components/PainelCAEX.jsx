@@ -91,8 +91,7 @@ function Solicitacoes({ versao, onChange, avisar }) {
                 <div>
                   <h3>{inscricao.projeto?.titulo}</h3>
                   <p className="texto-suave">
-                    {inscricao.discente?.nome} · {inscricao.discente?.credencial} ·{' '}
-                    {inscricao.discente?.email}
+                    {inscricao.discente?.nome} · {inscricao.discente?.email}
                   </p>
                 </div>
                 <StatusBadge status={inscricao.status} />

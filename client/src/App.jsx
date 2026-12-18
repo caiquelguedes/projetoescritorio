@@ -69,11 +69,11 @@ export default function App() {
     return () => clearTimeout(temporizador)
   }, [toast])
 
-  async function entrar(credencial) {
+  async function entrar(cpf, senha) {
     setConectando(true)
     setErroLogin('')
     try {
-      const dados = await api.login(credencial)
+      const dados = await api.login(cpf, senha)
       definirToken(dados.token)
       localStorage.setItem('edauro:usuario', JSON.stringify(dados.usuario))
       setUsuario(dados.usuario)

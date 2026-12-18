@@ -15,9 +15,23 @@ async function requisitar(caminho, { metodo = 'GET', token, corpo } = {}) {
   return dados
 }
 
-async function login(credencial) {
-  const dados = await requisitar('/auth/login', { metodo: 'POST', corpo: { credencial } })
+const SENHA_DEMO = 'senha123'
+const CPF_ANA = '111.444.777-35'
+const CPF_CAEX = '32165498791'
+const CPF_CARLOS = '987.654.321-00'
+
+async function login(cpf, senha = SENHA_DEMO) {
+  const dados = await requisitar('/auth/login', { metodo: 'POST', corpo: { cpf, senha } })
   return dados.token
+}
+
+async function tentativaLogin(corpo) {
+  const resposta = await fetch(`${BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo),
+  })
+  return { status: resposta.status, dados: await resposta.json() }
 }
 
 function conferir(condicao, mensagem) {
@@ -29,9 +43,27 @@ async function main() {
   const saude = await requisitar('/health')
   conferir(saude.ok === true, 'API responde')
 
-  const ana = await login('2023123456')
-  const caex = await login('caex')
-  const carlos = await login('1234567')
+  const ana = await login(CPF_ANA)
+  const caex = await login(CPF_CAEX)
+  const carlos = await login(CPF_CARLOS)
+
+  const loginSemSenha = await tentativaLogin({ cpf: CPF_ANA })
+  conferir(loginSemSenha.status === 400, 'login sem senha é rejeitado')
+
+  const loginSenhaErrada = await tentativaLogin({ cpf: CPF_ANA, senha: 'errada' })
+  conferir(loginSenhaErrada.status === 401, 'senha errada é rejeitada')
+
+  const loginCpfDesconhecido = await tentativaLogin({ cpf: '00000000000', senha: SENHA_DEMO })
+  conferir(loginCpfDesconhecido.status === 401, 'CPF desconhecido é rejeitado')
+
+  const loginResposta = await requisitar('/auth/login', {
+    metodo: 'POST',
+    corpo: { cpf: CPF_ANA, senha: SENHA_DEMO },
+  })
+  conferir(
+    !JSON.stringify(loginResposta.usuario).includes('senha'),
+    'resposta de login não expõe a senha',
+  )
 
   const muralAntes = await requisitar('/projetos', { token: ana })
   conferir(muralAntes.length === 4, 'mural começa com 4 projetos')

@@ -30,8 +30,8 @@ async function requisitar(caminho, { metodo = 'GET', corpo, autenticado = true }
 export const api = {
   health: () => requisitar('/health', { autenticado: false }),
   usuariosDemo: () => requisitar('/auth/usuarios', { autenticado: false }),
-  login: (credencial) =>
-    requisitar('/auth/login', { metodo: 'POST', corpo: { credencial }, autenticado: false }),
+  login: (cpf, senha) =>
+    requisitar('/auth/login', { metodo: 'POST', corpo: { cpf, senha }, autenticado: false }),
 
   projetos: () => requisitar('/projetos'),
   meusProjetos: () => requisitar('/projetos/meus'),
