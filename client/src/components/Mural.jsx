@@ -235,12 +235,14 @@ export default function Mural({ versao, onChange, avisar }) {
         <Modal
           titulo="Confirmar manifestação de interesse"
           onFechar={() => setConfirmacao(null)}
+          bloqueado={enviando}
           rodape={
             <>
               <button
                 type="button"
                 className="botao botao--ghost"
                 onClick={() => setConfirmacao(null)}
+                disabled={enviando}
               >
                 Cancelar
               </button>
