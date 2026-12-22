@@ -32,6 +32,20 @@ cd client && npm run lint
 cd client && npm run build   # a API passa a servir client/dist automaticamente
 ```
 
+## Perfis de usuário (5 perfis)
+
+O sistema reconhece **5 perfis** (`client/src/constants.js` → `PERFIL_LABEL`, `src/constants.js` → `PERFIL`):
+
+| Perfil | Papel no protótipo |
+| --- | --- |
+| `Discente` | Manifesta interesse no mural, acompanha a inscrição, envia o relatório final e consulta o certificado. |
+| `Docente` | Pode propor/coordenar projetos e marcar aguardando retorno. |
+| `Servidor` | Servidor **técnico-administrativo atuante na UFJF**; também pode propor/coordenar projetos e marcar aguardando retorno, nas mesmas condições de `Docente`. |
+| `CAEX` | Coordenação de Extensão: cadastra/libera projetos no mural, libera contato da coordenação, emite certificados e consulta notificações/auditoria. |
+| `Administrador` | Compartilha as permissões administrativas do CAEX (ver abaixo). |
+
+Docente e servidor são os dois perfis elegíveis à coordenação de projetos, centralizados no helper `isCoordenadorPotencial(usuario)` e aplicados no filtro de coordenadores de `NovoProjeto`. O identificador institucional de cada perfil é exibido no cabeçalho (`Matrícula`, `SIAPE`, `Departamento`, `Setor`).
+
 ## Pessoas fictícias de demonstração
 
 O acesso é por **CPF e senha**. A senha de demonstração é a mesma para todas as pessoas: `senha123`. O CPF pode ser informado com ou sem pontuação, e os botões da tela de login preenchem automaticamente CPF e senha.
