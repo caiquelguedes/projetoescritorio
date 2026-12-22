@@ -11,17 +11,39 @@ const INICIAIS = {
 
 const SENHA_DEMO = 'senha123'
 
+function mascararCpf(valor) {
+  const digitos = valor.replace(/\D/g, '').slice(0, 11)
+  if (digitos.length <= 3) return digitos
+  if (digitos.length <= 6) return `${digitos.slice(0, 3)}.${digitos.slice(3)}`
+  if (digitos.length <= 9) return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6)}`
+  return `${digitos.slice(0, 3)}.${digitos.slice(3, 6)}.${digitos.slice(6, 9)}-${digitos.slice(9)}`
+}
+
+function cpfValido(valor) {
+  const digitos = valor.replace(/\D/g, '')
+  if (digitos.length !== 11 || /^(\d)\1{10}$/.test(digitos)) return false
+  for (const tamanho of [9, 10]) {
+    let soma = 0
+    for (let indice = 0; indice < tamanho; indice += 1) {
+      soma += Number(digitos[indice]) * (tamanho + 1 - indice)
+    }
+    const resto = (soma * 10) % 11
+    if ((resto === 10 ? 0 : resto) !== Number(digitos[tamanho])) return false
+  }
+  return true
+}
+
 export default function Login({ usuarios, onLogin, erro, onLimparErro, conectando }) {
   const [cpf, setCpf] = useState('')
   const [senha, setSenha] = useState('')
 
   function enviar(evento) {
     evento.preventDefault()
-    if (cpf.trim() && senha) onLogin(cpf.trim(), senha)
+    if (cpfValido(cpf) && senha) onLogin(cpf.replace(/\D/g, ''), senha)
   }
 
   function preencher(usuario) {
-    setCpf(usuario.cpf)
+    setCpf(mascararCpf(usuario.cpf))
     setSenha(SENHA_DEMO)
     onLimparErro()
   }
@@ -74,14 +96,18 @@ export default function Login({ usuarios, onLogin, erro, onLimparErro, conectand
             id="cpf"
             value={cpf}
             onChange={(evento) => {
-              setCpf(evento.target.value)
+              setCpf(mascararCpf(evento.target.value))
               onLimparErro()
             }}
             placeholder="000.000.000-00"
             inputMode="numeric"
+            maxLength={14}
             autoComplete="username"
             disabled={conectando}
           />
+          {cpf.length === 14 && !cpfValido(cpf) && (
+            <p className="alerta alerta--erro">CPF inválido: confira os dígitos verificadores.</p>
+          )}
           <label htmlFor="senha">Senha</label>
           <input
             id="senha"
@@ -98,7 +124,7 @@ export default function Login({ usuarios, onLogin, erro, onLimparErro, conectand
           {erro && <p className="alerta alerta--erro">{erro}</p>}
           <button
             className="botao botao--primario botao--largo"
-            disabled={conectando || !cpf.trim() || !senha}
+            disabled={conectando || !cpfValido(cpf) || !senha}
           >
             {conectando ? 'Entrando...' : 'Entrar'}
           </button>

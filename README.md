@@ -58,7 +58,9 @@ Não há CRUD de usuários: no protótipo os usuários são seed e, em produçã
 
 ## Pessoas fictícias de demonstração
 
-O acesso é por **CPF e senha**. A senha de demonstração é a mesma para todas as pessoas: `senha123`. O CPF pode ser informado com ou sem pontuação, e os botões da tela de login preenchem automaticamente CPF e senha.
+O acesso é por **CPF e senha** (nunca matrícula), com máscara visual `000.000.000-00`, validação dos dígitos verificadores e envio do CPF sem pontuação. A senha de demonstração é a mesma para todas as pessoas: `senha123`.
+
+> **Somente demonstração:** os botões de perfis rápidos na tela de login e esta lista de CPFs fictícios existem apenas para facilitar a demo. Em produção, a identificação deve vir exclusivamente do SSO/SIGA institucional e **a lista de usuários/CPFs não deve existir** (LGPD).
 
 | Perfil | Nome | CPF |
 | --- | --- | --- |
