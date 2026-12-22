@@ -1,6 +1,13 @@
-import { PERFIL_LABEL } from '../constants.js'
+import { PERFIL_CAMPOS, PERFIL_CAMPO_LABEL, PERFIL_LABEL } from '../constants.js'
 
 export default function Layout({ usuario, abas, abaAtiva, onTrocarAba, onSair, children }) {
+  const identificadorInstitucional = (PERFIL_CAMPOS[usuario.perfil] ?? [])
+    .map((campo) =>
+      usuario[campo] ? `${PERFIL_CAMPO_LABEL[campo] ?? campo} ${usuario[campo]}` : null,
+    )
+    .filter(Boolean)
+    .join(' · ')
+
   return (
     <div className="app">
       <header className="cabecalho">
@@ -19,6 +26,9 @@ export default function Layout({ usuario, abas, abaAtiva, onTrocarAba, onSair, c
             <div className="cabecalho__identidade">
               <strong>{usuario.nome}</strong>
               <span>{PERFIL_LABEL[usuario.perfil] ?? usuario.perfil}</span>
+              {identificadorInstitucional && (
+                <span className="cabecalho__identificador">{identificadorInstitucional}</span>
+              )}
             </div>
             <button type="button" className="botao botao--ghost" onClick={onSair}>
               Sair

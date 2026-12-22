@@ -79,6 +79,12 @@
   color: #b8c6da;
 }
 
+.cabecalho__identidade .cabecalho__identificador {
+  display: block;
+  font-size: 11px;
+  color: #8fa6c4;
+}
+
 .abas {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
