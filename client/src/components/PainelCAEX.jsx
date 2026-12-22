@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
-import { STATUS, STATUS_LABEL } from '../constants.js'
+import { STATUS, STATUS_LABEL, isCoordenadorPotencial } from '../constants.js'
 import StatusBadge from './StatusBadge.jsx'
 
 const FILTROS = [
@@ -235,9 +235,7 @@ const FORMULARIO_VAZIO = {
 function NovoProjeto({ usuarios, onChange, avisar }) {
   const [formulario, setFormulario] = useState(FORMULARIO_VAZIO)
   const [enviando, setEnviando] = useState(false)
-  const coordenadores = usuarios.filter((usuario) =>
-    ['docente', 'servidor'].includes(usuario.perfil),
-  )
+  const coordenadores = usuarios.filter(isCoordenadorPotencial)
 
   function alterar(campo, valor) {
     setFormulario((anterior) => ({ ...anterior, [campo]: valor }))
