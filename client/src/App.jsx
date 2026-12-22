@@ -23,6 +23,7 @@ const ABAS = {
     { id: 'auditoria', label: 'E-mails enviados' },
   ],
   administrador: [
+    { id: 'mural', label: 'Mural de projetos' },
     { id: 'solicitacoes', label: 'Solicitações' },
     { id: 'notificacoes', label: 'Notificações' },
     { id: 'novo-projeto', label: 'Novo projeto' },

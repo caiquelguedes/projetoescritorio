@@ -46,6 +46,16 @@ O sistema reconhece **5 perfis** (`client/src/constants.js` → `PERFIL_LABEL`, 
 
 Docente e servidor são os dois perfis elegíveis à coordenação de projetos, centralizados no helper `isCoordenadorPotencial(usuario)` e aplicados no filtro de coordenadores de `NovoProjeto`. O identificador institucional de cada perfil é exibido no cabeçalho (`Matrícula`, `SIAPE`, `Departamento`, `Setor`).
 
+### Permissões do Administrador (Ata 03/12/2026)
+
+A ata define que administradores devem ter os mesmos acessos de professores, alunos e CAEX. Interpretação adotada no protótipo:
+
+- **Ações administrativas (iguais às do CAEX):** `administrador` e `caex` formam `PERFIS_GESTORES` no backend (`src/constants.js`), podendo criar/publicar projetos, liberar o contato da coordenação, emitir certificados, marcar notificações como lidas e consultar notificações e e-mails enviados. No Painel CAEX, ambos executam as mesmas ações em `NovoProjeto` e `Solicitacoes`.
+- **Visão de aluno:** `administrador` também tem acesso ao **Mural de projetos** (aba inicial), podendo explorar oportunidades e requisitos.
+- **Visões pessoais:** *Minhas inscrições* (`GET /inscricoes/minhas`, restrito a `discente`) e *Meus projetos* (`GET /projetos/meus`, restrito a `docente`/`servidor`) são vinculadas aos registros próprios da pessoa autenticada e, portanto, não se aplicam a um perfil administrativo. A supervisão geral de todas as inscrições e projetos é feita pelas abas administrativas do Painel CAEX.
+
+Não há CRUD de usuários: no protótipo os usuários são seed e, em produção, a identidade vem do SSO/SIGA.
+
 ## Pessoas fictícias de demonstração
 
 O acesso é por **CPF e senha**. A senha de demonstração é a mesma para todas as pessoas: `senha123`. O CPF pode ser informado com ou sem pontuação, e os botões da tela de login preenchem automaticamente CPF e senha.
