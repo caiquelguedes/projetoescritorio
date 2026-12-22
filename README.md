@@ -1,10 +1,13 @@
-# Escritório de Soluções Digitais
+# Escritório de Soluções Digitais (ESD)
 
-Protótipo funcional do fluxo de projetos de extensão/pesquisa: mural público (dados básicos), manifestação de interesse, notificação do CAEX, liberação do contato da coordenação, relatório final e certificado.
+Protótipo funcional do fluxo de projetos de extensão e pesquisa da UFJF: mural de oportunidades liberadas pelo CAEX, manifestação de interesse, notificação da coordenação, liberação de contato, relatório final e emissão de certificado.
+
+- **Nome completo:** Escritório de Soluções Digitais
+- **Nome curto / sigla:** ESD (usada em chaves de armazenamento local e logs)
 
 ## Como executar
 
-Terminal 1 — API (porta 3001):
+Terminal 1 — API mock (porta 3001):
 
 ```bash
 npm install
@@ -19,17 +22,19 @@ npm install
 npm run dev
 ```
 
-Abra <http://localhost:5173>. O Vite proxy encaminha `/api` para a API.
+Abra <http://localhost:5173>. O Vite proxy encaminha `/api` para a API em `http://localhost:3001`.
 
-Para testar o fluxo completo da API:
+Outros comandos:
 
 ```bash
-npm test
+npm test                 # smoke test de ponta a ponta contra a API em localhost:3001
+cd client && npm run lint
+cd client && npm run build   # a API passa a servir client/dist automaticamente
 ```
 
 ## Pessoas fictícias de demonstração
 
-O acesso é por **CPF e senha**. O CPF pode ser digitado com ou sem pontuação; a senha de demonstração é a mesma para todos: `senha123`. Os botões na tela de login preenchem automaticamente CPF e senha.
+O acesso é por **CPF e senha**. A senha de demonstração é a mesma para todas as pessoas: `senha123`. O CPF pode ser informado com ou sem pontuação, e os botões da tela de login preenchem automaticamente CPF e senha.
 
 | Perfil | Nome | CPF |
 | --- | --- | --- |
@@ -40,31 +45,87 @@ O acesso é por **CPF e senha**. O CPF pode ser digitado com ou sem pontuação;
 | CAEX | Equipe CAEX | `321.654.987-91` |
 | Administrador | Administração Escritório de Soluções Digitais | `654.321.987-46` |
 
-Esses CPFs são fictícios e servem apenas ao protótipo. Em produção, a autenticação deve vir do SIGA/SSO.
+Esses CPFs são fictícios e servem apenas ao protótipo. A senha nunca é devolvida nas respostas da API. Em produção, a autenticação deve vir do SIGA/SSO institucional.
 
-## Fluxo implementado
+### Reset do mock
 
-1. O CAEX cadastra projetos e os publica no mural com dados mínimos (título, área, modalidade, carga horária, vagas, período, resumo e requisitos).
-2. O discente manifesta interesse. O sistema **não barra** por requisito: eles são informativos.
-3. A inscrição entra em **em contato**, o projeto sai do mural, o CAEX é notificado e a coordenação recebe a demanda. E-mails de confirmação são registrados.
-4. O CAEX libera o contato do(a) coordenador(a): status passa a **em andamento** e o contato aparece para o discente.
-5. A coordenação pode marcar **aguardando retorno**.
-6. O discente envia o **relatório final**; o CAEX emite o **certificado** e o projeto vira **concluído**.
+Os dados vivem em memória em `src/store.js` e são reiniciados ao parar e iniciar novamente a API (`npm run dev`). Para voltar ao estado inicial de demonstração: pare o processo da API, execute `npm run dev` de novo e recarregue a interface. O `npm test` consome o estado da instância em execução, então reinicie a API antes de gravar uma demo.
+
+## Roteiro de demonstração
+
+1. **Entrar como discente** (Ana, `111.444.777-35` / `senha123`) e abrir o **Mural de projetos**: ver os badges de status, a busca e o filtro por modalidade. Os requisitos são informativos e não bloqueiam a inscrição.
+2. **Manifestar interesse** em um projeto: abrir os detalhes ou clicar em *Tenho interesse*, confirmar no modal (fecha com `Esc`, bloqueia o botão durante o envio). O projeto sai do mural e o status da inscrição passa a `em_contato`.
+3. **Entrar como CAEX** (Equipe CAEX, `321.654.987-91` / `senha123`): em *Solicitações*, ver a nova demanda com badge *Em contato*; em *Notificações*, ver os avisos gerados; em *E-mails enviados*, conferir os e-mails simulados. Clicar em **Liberar contato** → inscrição passa a `em_andamento` e o contato da coordenação fica visível ao discente.
+4. **Entrar como coordenação** (Prof. Carlos Eduardo Rocha, `987.654.321-00` / `senha123`): em *Meus projetos*, marcar **Aguardando retorno** → status `aguardando_retorno`.
+5. **Voltar como discente** (Ana): em *Minhas inscrições*, acompanhar a linha do tempo e enviar o **relatório final** (mínimo de 20 caracteres).
+6. **Voltar como CAEX**: em *Solicitações*, emitir o **certificado** → inscrição `concluida`, badge *Concluída* e código verificável; em *Minhas inscrições* o discente vê o modal do certificado. A verificação pública do certificado está em `GET /api/inscricoes/certificados/:codigo`.
+7. **Cadastrar projeto**: como CAEX, abrir *Novo projeto*, escolher coordenador docente/servidor e informar requisitos um por linha (linhas vazias e espaços são descartados). O projeto aparece no mural com status `disponivel`.
+
+## Contrato da API
+
+Base: `/api` (proxy Vite no desenvolvimento). Autenticação: `Authorization: Bearer <token>` obtido em `POST /api/auth/login`; erros retornam `{ "erro": "..." }` com status HTTP adequado (400, 401, 403, 404, 409).
+
+### Regras de status (contrato-alvo para a API real)
+
+O enum canônico usado pelo cliente está em `client/src/constants.js` (`STATUS`, `STATUS_LABEL`, `STATUS_COR`). Toda resposta com campo `status` deve usar estes valores em `snake_case`:
+
+| Código canônico | Rotulagem | Cor do badge |
+| --- | --- | --- |
+| `disponivel` | Disponível | verde |
+| `em_contato` | Em contato | amarelo |
+| `em_andamento` | Em andamento | azul |
+| `aguardando_retorno` | Aguardando retorno | laranja |
+| `concluida` | Concluída | verde |
+
+O mock atual ainda emite rótulos legados (por exemplo, valores com acento ou espaço); `client/src/api.js` normaliza o campo `status` de **todas** as respostas na borda HTTP antes de entregar os dados aos componentes. Na integração com a API real UFJF, o backend deve adotar diretamente os códigos canônicos e a normalização pode ser reduzida a uma validação de contrato. As regras de transição de negócio não mudam: manifestar interesse → `em_contato`, CAEX liberar contato → `em_andamento`, coordenação marcar retorno → `aguardando_retorno`, CAEX emitir certificado → `concluida`.
+
+### Endpoints
+
+| Método e caminho | Perfil | Finalidade |
+| --- | --- | --- |
+| `GET /health` | público | Saúde da API |
+| `GET /auth/usuarios` | público | Lista de pessoas fictícias para demonstração |
+| `POST /auth/login` | público | `{ cpf, senha }` → `{ token, usuario }` (sem senha) |
+| `GET /auth/eu` | autenticado | Dados da pessoa autenticada |
+| `GET /projetos` | autenticado | Projetos publicados no mural (dados mínimos) |
+| `GET /projetos/meus` | docente, servidor | Projetos sob responsabilidade da coordenação |
+| `GET /projetos/:id` | autenticado | Detalhes do projeto |
+| `POST /projetos` | CAEX, administrador | Cadastra projeto e publica no mural |
+| `POST /projetos/:id/interesse` | discente | Cria inscrição, remove projeto do mural e notifica CAEX/coordenação |
+| `GET /inscricoes/minhas` | discente | Inscrições do discente |
+| `GET /inscricoes` | autenticado | Inscrições filtradas por perfil (suporta `?status=`) |
+| `GET /inscricoes/:id` | envolvidos | Detalhe da inscrição (contato liberado somente após liberação pelo CAEX) |
+| `PATCH /inscricoes/:id/retorno` | coordenação do projeto, gestores | Marca `aguardando_retorno` |
+| `POST /inscricoes/:id/relatorio` | discente da inscrição | Envia relatório final (`{ texto }`, mínimo 20 caracteres) |
+| `GET /inscricoes/certificados/:codigo` | público | Verifica certificado emitido |
+| `GET /caex/inscricoes` | CAEX, administrador | Todas as inscrições (suporta `?status=`) |
+| `GET /caex/projetos` | CAEX, administrador | Todos os projetos |
+| `GET /caex/notificacoes` | CAEX, administrador | Notificações |
+| `PATCH /caex/notificacoes/:id/lida` | CAEX, administrador | Marca notificação como lida |
+| `GET /caex/emails` | CAEX, administrador | Registro de e-mails simulados |
+| `PATCH /caex/inscricoes/:id/liberar-contato` | CAEX, administrador | Libera contato da coordenação → `em_andamento` |
+| `PATCH /caex/inscricoes/:id/certificar` | CAEX, administrador | Emite certificado após relatório → `concluida` |
 
 ## Estrutura
 
-```
+```text
 app.js                 main da API (Express)
-src/constants.js       perfis e status
-src/store.js           dados em memória, regras e e-mails simulados
+src/constants.js       perfis e status do mock
+src/store.js           dados em memória, regras de transição e e-mails simulados
 src/middlewares.js     autenticação e autorização por perfil
 src/routes/            auth, projetos, inscricoes, caex
-client/src/            interface React + Vite
-scripts/smoke-test.js  teste de ponta a ponta
+client/src/constants.js   enum canônico de status e rótulos/cores
+client/src/api.js         borda HTTP + normalização de status
+client/src/components/    interface React
+scripts/smoke-test.js     teste de ponta a ponta
+docs/adr/                 decisões de arquitetura
+docs/revisao/             revisão técnica e plano de melhorias
 ```
 
-## Observações
+## Dívidas técnicas e fora de escopo
 
-- Os dados ficam em memória e são reiniciados com o servidor. O ponto de troca é `src/store.js`.
-- Login, e-mails e certificados são simulados. A integração com o SIGA/BD da UFJF deve substituir `verificarCredenciais` e `registrarEmail`.
-- Em produção, rode `npm run build` em `client/`; a API passa a servir `client/dist` automaticamente.
+- Sem integração real com SIGA/BD/SSO da UFJF: login, e-mails e certificados são simulados (`verificarCredenciais` e `registrarEmail` em `src/store.js` são os pontos de troca).
+- Sem persistência: reiniciar a API apaga todos os dados.
+- Sem paginação ou filtro server-side: listagens e buscas são locais no cliente.
+- Sem testes automatizados de interface (apenas smoke test da API); sem TypeScript.
+- A sessão em protótipo mantém token e perfil em `localStorage` (`esd:token`, `esd:usuario`); ver `docs/adr/0002-sessao-e-credenciais.md` para o alvo com cookie `HttpOnly`.
