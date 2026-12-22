@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { STATUS, STATUS_LABEL } from '../constants.js'
 import Modal from './Modal.jsx'
+import RelatorioResumo from './RelatorioResumo.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
 function linhaDoTempo(inscricao) {
@@ -28,6 +29,7 @@ export default function MinhasInscricoes({ versao, onChange, avisar }) {
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [textos, setTextos] = useState({})
+  const [arquivos, setArquivos] = useState({})
   const [enviando, setEnviando] = useState(null)
   const [certificado, setCertificado] = useState(null)
 
@@ -59,9 +61,10 @@ export default function MinhasInscricoes({ versao, onChange, avisar }) {
     }
     setEnviando(inscricao.id)
     try {
-      await api.enviarRelatorio(inscricao.id, texto)
+      await api.enviarRelatorio(inscricao.id, texto, arquivos[inscricao.id])
       avisar('Relatório enviado! O CAEX foi notificado para emitir o certificado.')
       setTextos((anterior) => ({ ...anterior, [inscricao.id]: '' }))
+      setArquivos((anterior) => ({ ...anterior, [inscricao.id]: undefined }))
       onChange()
     } catch (falha) {
       avisar(falha.message, 'erro')
@@ -170,6 +173,29 @@ export default function MinhasInscricoes({ versao, onChange, avisar }) {
                     }
                     placeholder="Ex.: Participei das atividades de..."
                   />
+                  <label htmlFor={`anexo-${inscricao.id}`}>Anexar arquivo (opcional)</label>
+                  <input
+                    id={`anexo-${inscricao.id}`}
+                    type="file"
+                    onChange={(evento) => {
+                      const arquivo = evento.target.files?.[0]
+                      setArquivos((anterior) => ({
+                        ...anterior,
+                        [inscricao.id]: arquivo
+                          ? { nome: arquivo.name, tamanho: arquivo.size, tipo: arquivo.type }
+                          : undefined,
+                      }))
+                      evento.target.value = ''
+                    }}
+                  />
+                  {arquivos[inscricao.id] && (
+                    <small className="texto-suave">
+                      Anexo selecionado: {arquivos[inscricao.id].nome}
+                    </small>
+                  )}
+                  <small className="texto-suave">
+                    No protótipo apenas os metadados do arquivo são registrados.
+                  </small>
                   <button
                     type="button"
                     className="botao botao--primario"
@@ -182,7 +208,7 @@ export default function MinhasInscricoes({ versao, onChange, avisar }) {
               ) : inscricao.relatorio ? (
                 <div className="caixa-destaque">
                   <strong>Relatório enviado</strong>
-                  <p>{inscricao.relatorio.texto}</p>
+                  <RelatorioResumo relatorio={inscricao.relatorio} />
                 </div>
               ) : (
                 <p className="texto-suave">

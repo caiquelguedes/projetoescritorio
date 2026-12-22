@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
 import { STATUS, STATUS_LABEL, isCoordenadorPotencial } from '../constants.js'
+import RelatorioResumo from './RelatorioResumo.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
 const FILTROS = [
@@ -142,7 +143,7 @@ function Solicitacoes({ versao, onChange, avisar }) {
               {inscricao.relatorio && (
                 <div className="caixa-destaque">
                   <strong>Relatório final</strong>
-                  <p>{inscricao.relatorio.texto}</p>
+                  <RelatorioResumo relatorio={inscricao.relatorio} />
                 </div>
               )}
             </article>

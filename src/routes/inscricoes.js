@@ -96,6 +96,25 @@ router.patch('/:id/retorno', (req, res) => {
   return res.json(atualizada)
 })
 
+// O protótipo registra apenas metadados do anexo; o arquivo não é armazenado.
+function normalizarAnexo(anexo) {
+  if (anexo === undefined || anexo === null) return undefined
+  if (typeof anexo !== 'object' || Array.isArray(anexo)) {
+    const erro = new Error('Anexo inválido.')
+    erro.status = 400
+    throw erro
+  }
+  const nome = textoObrigatorio(anexo.nome, 'nome do anexo')
+  const tamanho = Number(anexo.tamanho)
+  if (!Number.isFinite(tamanho) || tamanho < 0) {
+    const erro = new Error('O tamanho do anexo deve ser um número não negativo.')
+    erro.status = 400
+    throw erro
+  }
+  const tipo = typeof anexo.tipo === 'string' ? anexo.tipo.trim() : ''
+  return { nome, tamanho, tipo }
+}
+
 // Entrega do relatório final pelo discente.
 router.post('/:id/relatorio', exigirPerfil(PERFIL.DISCENTE), (req, res) => {
   const inscricao = store.buscarInscricao(req.params.id)
@@ -114,8 +133,13 @@ router.post('/:id/relatorio', exigirPerfil(PERFIL.DISCENTE), (req, res) => {
       .json({ erro: 'O relatório deve ter pelo menos 20 caracteres.' })
   }
 
+  const arquivo = normalizarAnexo(req.body?.arquivo)
   const atualizada = store.atualizarInscricao(inscricao.id, {
-    relatorio: { texto, enviadoEm: new Date().toISOString() },
+    relatorio: {
+      texto,
+      ...(arquivo ? { arquivo } : {}),
+      enviadoEm: new Date().toISOString(),
+    },
     descricao: 'Relatório final enviado pelo discente. Aguardando emissão do certificado.',
   })
 

@@ -129,12 +129,18 @@ async function main() {
   })
   conferir(aguardando.status === 'aguardando retorno', 'coordenação marca retorno')
 
-  await requisitar(`/inscricoes/${inscricao.id}/relatorio`, {
+  const relatorio = await requisitar(`/inscricoes/${inscricao.id}/relatorio`, {
     metodo: 'POST',
     token: ana,
-    corpo: { texto: 'Participei dos plantões de dúvidas e produzi material de estudo.' },
+    corpo: {
+      texto: 'Participei dos plantões de dúvidas e produzi material de estudo.',
+      arquivo: { nome: 'relatorio-final.pdf', tamanho: 12345, tipo: 'application/pdf' },
+    },
   })
-  conferir(true, 'discente envia relatório final')
+  conferir(
+    relatorio.relatorio.arquivo?.nome === 'relatorio-final.pdf',
+    'discente envia relatório final com metadados de anexo',
+  )
 
   const resultado = await requisitar(`/caex/inscricoes/${inscricao.id}/certificar`, {
     metodo: 'PATCH',

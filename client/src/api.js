@@ -90,8 +90,8 @@ export const api = {
 
   minhasInscricoes: () => requisitar('/inscricoes/minhas'),
   inscricoes: () => requisitar('/inscricoes'),
-  enviarRelatorio: (id, texto) =>
-    requisitar(`/inscricoes/${id}/relatorio`, { metodo: 'POST', corpo: { texto } }),
+  enviarRelatorio: (id, texto, arquivo) =>
+    requisitar(`/inscricoes/${id}/relatorio`, { metodo: 'POST', corpo: { texto, arquivo } }),
   marcarRetorno: (id) => requisitar(`/inscricoes/${id}/retorno`, { metodo: 'PATCH' }),
   verificarCertificado: (codigo) =>
     requisitar(`/inscricoes/certificados/${codigo}`, { autenticado: false }),

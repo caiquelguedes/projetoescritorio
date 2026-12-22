@@ -121,7 +121,7 @@ Com a união, o compilador garante acesso seguro a `usuario.matricula` ou `usuar
 2. **Manifestar interesse** em um projeto: abrir os detalhes ou clicar em *Tenho interesse*, confirmar no modal (fecha com `Esc`, bloqueia o botão durante o envio). O projeto sai do mural e o status da inscrição passa a `em_contato`.
 3. **Entrar como CAEX** (Equipe CAEX, `321.654.987-91` / `senha123`): em *Solicitações*, ver a nova demanda com badge *Em contato*; em *Notificações*, ver os avisos gerados; em *E-mails enviados*, conferir os e-mails simulados. Clicar em **Liberar contato** → inscrição passa a `em_andamento` e o contato da coordenação fica visível ao discente.
 4. **Entrar como coordenação** (Prof. Carlos Eduardo Rocha, `987.654.321-00` / `senha123`): em *Meus projetos*, marcar **Aguardando retorno** → status `aguardando_retorno`.
-5. **Voltar como discente** (Ana): em *Minhas inscrições*, acompanhar a linha do tempo e enviar o **relatório final** (mínimo de 20 caracteres).
+5. **Voltar como discente** (Ana): em *Minhas inscrições*, acompanhar a linha do tempo e enviar o **relatório final** (texto com mínimo de 20 caracteres, após `trim`, e anexo opcional). O nome do arquivo anexado aparece em *Minhas inscrições*, *Meus projetos* e *Solicitações*.
 6. **Voltar como CAEX**: em *Solicitações*, emitir o **certificado** → inscrição `concluida`, badge *Concluída* e código verificável; em *Minhas inscrições* o discente vê o modal do certificado. A verificação pública do certificado está em `GET /api/inscricoes/certificados/:codigo`.
 7. **Cadastrar projeto**: como CAEX, abrir *Novo projeto*, escolher coordenador docente/servidor e informar requisitos um por linha (linhas vazias e espaços são descartados). O projeto aparece no mural com status `disponivel`.
 
@@ -170,7 +170,7 @@ O mock ainda emite rótulos legados (com acento, maiúsculas ou espaços); `clie
 | `GET /inscricoes` | autenticado | Inscrições filtradas por perfil (suporta `?status=`) |
 | `GET /inscricoes/:id` | envolvidos | Detalhe da inscrição (contato liberado somente após liberação pelo CAEX) |
 | `PATCH /inscricoes/:id/retorno` | coordenação do projeto, gestores | Marca `aguardando_retorno` |
-| `POST /inscricoes/:id/relatorio` | discente da inscrição | Envia relatório final (`{ texto }`, mínimo 20 caracteres) |
+| `POST /inscricoes/:id/relatorio` | discente da inscrição | Envia relatório final (`{ texto, arquivo? }`, texto mínimo de 20 caracteres após `trim`; `arquivo` opcional com metadados `{ nome, tamanho, tipo }`) |
 | `GET /inscricoes/certificados/:codigo` | público | Verifica certificado emitido |
 | `GET /caex/inscricoes` | CAEX, administrador | Todas as inscrições (suporta `?status=`) |
 | `GET /caex/projetos` | CAEX, administrador | Todos os projetos |

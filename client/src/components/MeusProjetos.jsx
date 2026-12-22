@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { STATUS } from '../constants.js'
+import RelatorioResumo from './RelatorioResumo.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
 export default function MeusProjetos({ versao, onChange, avisar }) {
@@ -107,7 +108,7 @@ export default function MeusProjetos({ versao, onChange, avisar }) {
                     {inscricao.relatorio && (
                       <div className="caixa-destaque">
                         <strong>Relatório final enviado</strong>
-                        <p>{inscricao.relatorio.texto}</p>
+                        <RelatorioResumo relatorio={inscricao.relatorio} />
                       </div>
                     )}
                     <button
