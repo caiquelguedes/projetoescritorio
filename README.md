@@ -51,6 +51,44 @@ Esses CPFs são fictícios e servem apenas ao protótipo. A senha nunca é devol
 
 Os dados vivem em memória em `src/store.js` e são reiniciados ao parar e iniciar novamente a API (`npm run dev`). Para voltar ao estado inicial de demonstração: pare o processo da API, execute `npm run dev` de novo e recarregue a interface. O `npm test` consome o estado da instância em execução, então reinicie a API antes de gravar uma demo.
 
+## Modelo de domínio — especialização de `Usuario`
+
+**Implementação atual (Nível 1, JavaScript):** existe uma única entidade `Usuario` no seed/mock (`src/store.js`), com o discriminador `perfil` (`discente`, `docente`, `servidor`, `caex`, `administrador`) e campos extras conforme o perfil:
+
+| Perfil | Campos específicos |
+| --- | --- |
+| `discente` | `matricula` |
+| `docente` | `siape`, `departamento` |
+| `servidor` | `siape`, `setor` |
+| `caex` | `setor` |
+| `administrador` | `setor` |
+
+Os campos comuns (`id`, `nome`, `cpf`, `perfil`, além de `email`, `curso` quando aplicável) estão presentes em todos. `client/src/constants.js` concentra o vocabulário da especialização: `PERFIL_CAMPOS` (quais campos cada perfil possui), `PERFIL_CAMPO_LABEL` (rótulos para exibição no cabeçalho) e `isCoordenadorPotencial(usuario)`.
+
+**Modelo conceitual (Nível 2):** trata-se de uma **especialização total e disjunta** em 5 subtipos de `Usuario`: todo usuário pertence a exatamente um subtipo, e cada subtipo define seus próprios identificadores institucionais (`matricula` para discentes; `siape` para docentes/servidores; `setor` para gestores). Nenhum campo específico de um subtipo é obrigatório em outro.
+
+**"Coordenador" não é um subtipo:** é um **papel derivado** da relação `Projeto.coordenadorId`. Um usuário só assume esse papel quando é apontado como coordenador de um projeto, e a regra de negócio restringe esse apontamento a `docente` ou `servidor` (`isCoordenadorPotencial`, validado também em `POST /projetos`). O mesmo docente pode coordenar nenhum ou vários projetos sem mudar seu `perfil`.
+
+**Evolução para union discriminada em TypeScript (Nível 3):** quando a API real da UFJF estiver disponível, tipar os DTOs de resposta a partir do contrato e substituir o objeto único por uma união discriminada por `perfil`:
+
+```ts
+type BaseUsuario = { id: string; nome: string; cpf: string; email?: string }
+
+type Discente = BaseUsuario & { perfil: 'discente'; matricula: string; curso?: string }
+type Docente = BaseUsuario & { perfil: 'docente'; siape: string; departamento: string }
+type Servidor = BaseUsuario & { perfil: 'servidor'; siape: string; setor: string }
+type Caex = BaseUsuario & { perfil: 'caex'; setor: string }
+type Administrador = BaseUsuario & { perfil: 'administrador'; setor: string }
+
+type Usuario = Discente | Docente | Servidor | Caex | Administrador
+
+// type guard: estreita para os subtipos elegíveis à coordenação
+const isCoordenadorPotencial = (u: Usuario): u is Docente | Servidor =>
+  u.perfil === 'docente' || u.perfil === 'servidor'
+```
+
+Com a união, o compilador garante acesso seguro a `usuario.matricula` ou `usuario.siape` após estreitar por `perfil`, elimina campos opcionais espalhados e evita `as` nos componentes. `PERFIL_CAMPOS`/`PERFIL_CAMPO_LABEL` continuam úteis como metadados de runtime para montar o identificador do cabeçalho; a validação de `Projeto.coordenadorId` passa a checar o subtipo no backend real.
+
 ## Roteiro de demonstração
 
 1. **Entrar como discente** (Ana, `111.444.777-35` / `senha123`) e abrir o **Mural de projetos**: ver os badges de status, a busca e o filtro por modalidade. Os requisitos são informativos e não bloqueiam a inscrição.
