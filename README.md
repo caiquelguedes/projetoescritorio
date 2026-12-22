@@ -129,19 +129,29 @@ Com a união, o compilador garante acesso seguro a `usuario.matricula` ou `usuar
 
 Base: `/api` (proxy Vite no desenvolvimento). Autenticação: `Authorization: Bearer <token>` obtido em `POST /api/auth/login`; erros retornam `{ "erro": "..." }` com status HTTP adequado (400, 401, 403, 404, 409).
 
-### Regras de status (contrato-alvo para a API real)
+### Estado do Projeto vs. Estado da Inscrição
 
-O enum canônico usado pelo cliente está em `client/src/constants.js` (`STATUS`, `STATUS_LABEL`, `STATUS_COR`). Toda resposta com campo `status` deve usar estes valores em `snake_case`:
+O enum canônico está em `client/src/constants.js` (`STATUS`, `STATUS_PROJETO`, `STATUS_INSCRICAO`, `STATUS_LABEL`, `STATUS_COR`). Os dois domínios compartilham um vocabulário único em `snake_case`, mas têm conjuntos próprios e não confundem `concluido` (projeto) com `concluida` (inscrição):
 
-| Código canônico | Rotulagem | Cor do badge |
-| --- | --- | --- |
-| `disponivel` | Disponível | verde |
-| `em_contato` | Em contato | amarelo |
-| `em_andamento` | Em andamento | azul |
-| `aguardando_retorno` | Aguardando retorno | laranja |
-| `concluida` | Concluída | verde |
+| Domínio | Códigos canônicos | Rotulagem | Cor do badge |
+| --- | --- | --- | --- |
+| **Projeto** (`STATUS_PROJETO`) | `disponivel` | Disponível | verde |
+| **Projeto** | `em_andamento` | Em andamento | azul |
+| **Projeto** | `aguardando_retorno` | Aguardando retorno | laranja |
+| **Projeto** | `concluido` | Concluído | verde |
+| **Inscrição** (`STATUS_INSCRICAO`) | `em_contato` | Em contato | amarelo |
+| **Inscrição** | `em_andamento` | Em andamento | azul |
+| **Inscrição** | `aguardando_retorno` | Aguardando retorno | laranja |
+| **Inscrição** | `admitido` | Admitido | verde |
+| **Inscrição** | `negado` | Negado | vermelho |
+| **Inscrição** | `dispensado` | Dispensado | cinza |
+| **Inscrição** | `concluida` | Concluída | verde |
 
-O mock atual ainda emite rótulos legados (por exemplo, valores com acento ou espaço); `client/src/api.js` normaliza o campo `status` de **todas** as respostas na borda HTTP antes de entregar os dados aos componentes. Na integração com a API real UFJF, o backend deve adotar diretamente os códigos canônicos e a normalização pode ser reduzida a uma validação de contrato. As regras de transição de negócio não mudam: manifestar interesse → `em_contato`, CAEX liberar contato → `em_andamento`, coordenação marcar retorno → `aguardando_retorno`, CAEX emitir certificado → `concluida`.
+**O que está implementado no mock:** as transições do fluxo principal — manifestar interesse → `em_contato` (inscrição), CAEX liberar contato → `em_andamento` (inscrição e projeto), coordenação marcar retorno → `aguardando_retorno` (inscrição e projeto), CAEX emitir certificado → `concluida` (inscrição) e `concluido` (projeto). Projeto recém-cadastrado entra como `disponivel`.
+
+**`admitido`, `negado` e `dispensado`:** citados no relatório/recorte como estados possíveis de inscrição, são **suportados apenas na normalização, nos badges/labels, na linha do tempo e nos filtros** (`Solicitacoes`). Não são transições implementadas no mock nem há endpoints para produzi-los; a API real poderá emiti-los sem exigir mudanças no cliente.
+
+O mock ainda emite rótulos legados (com acento, maiúsculas ou espaços); `client/src/api.js` normaliza o campo `status` de **todas** as respostas de projeto e inscrição na borda HTTP, aceitando variações de acento, caixa e espaços/hífens, antes de entregar os dados aos componentes. Na integração com a API real UFJF, o backend deve adotar diretamente os códigos canônicos e a normalização pode ser reduzida a uma validação de contrato.
 
 ### Endpoints
 

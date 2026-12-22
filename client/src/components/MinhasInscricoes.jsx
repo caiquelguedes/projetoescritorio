@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
-import { STATUS } from '../constants.js'
+import { STATUS, STATUS_LABEL } from '../constants.js'
 import Modal from './Modal.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
@@ -10,9 +10,12 @@ function linhaDoTempo(inscricao) {
     { titulo: 'Contato liberado pelo CAEX', feita: inscricao.contatoLiberado },
     {
       titulo: 'Projeto em andamento',
-      feita: [STATUS.EM_ANDAMENTO, STATUS.AGUARDANDO_RETORNO, STATUS.CONCLUIDA].includes(
-        inscricao.status,
-      ),
+      feita: [
+        STATUS.EM_ANDAMENTO,
+        STATUS.AGUARDANDO_RETORNO,
+        STATUS.ADMITIDO,
+        STATUS.CONCLUIDA,
+      ].includes(inscricao.status),
     },
     { titulo: 'Relatório enviado', feita: Boolean(inscricao.relatorio) },
     { titulo: 'Certificado emitido', feita: Boolean(inscricao.certificadoCodigo) },
@@ -118,6 +121,12 @@ export default function MinhasInscricoes({ versao, onChange, avisar }) {
                   </li>
                 ))}
               </ol>
+
+              {[STATUS.NEGADO, STATUS.DISPENSADO].includes(inscricao.status) && (
+                <p className="alerta alerta--info">
+                  Situação da inscrição: {STATUS_LABEL[inscricao.status]}. Não há etapas pendentes.
+                </p>
+              )}
 
               {inscricao.contatoCoordenador && (
                 <div className="caixa-destaque">

@@ -1,9 +1,12 @@
+import { STATUS } from './constants.js'
+
 // Borda HTTP do cliente. Toda chamada passa por `requisitar`, que anexa o
 // Bearer quando há sessão, converte erros em Error(dados.erro) e normaliza o
-// campo `status` para o enum canônico de client/src/constants.js.
+// campo `status` (de projetos e inscrições) para o enum canônico de
+// client/src/constants.js.
 // Contrato com a API real (UFJF): o backend deve devolver status em snake_case
-// (disponivel | em_contato | em_andamento | aguardando_retorno | concluida);
-// o mapa abaixo existe para tolerar os rótulos legados do mock em memória.
+// dentro dos conjuntos STATUS_PROJETO / STATUS_INSCRICAO; o mapa abaixo tolera
+// variações de acento, maiúsculas/minúsculas e espaços dos rótulos do mock.
 const BASE = import.meta.env.VITE_API_URL ?? '/api'
 
 let token = localStorage.getItem('esd:token')
@@ -19,21 +22,29 @@ export function obterToken() {
 }
 
 // Rótulos legados do mock → códigos canônicos. Não altera regras de transição.
+// Aceita acentos, caixa mista, espaços e hífens; `Concluído` (projeto) e
+// `concluída` (inscrição) permanecem distintos para refletir os dois domínios.
 const NORMALIZA_STATUS = {
-  'Disponível': 'disponivel',
-  'disponivel': 'disponivel',
-  'Em contato': 'em_contato',
-  'em contato': 'em_contato',
-  'Em andamento': 'em_andamento',
-  'em andamento': 'em_andamento',
-  'Aguardando retorno': 'aguardando_retorno',
-  'aguardando retorno': 'aguardando_retorno',
-  'Concluído': 'concluida',
-  'concluída': 'concluida',
-  'concluida': 'concluida',
+  disponivel: STATUS.DISPONIVEL,
+  em_contato: STATUS.EM_CONTATO,
+  em_andamento: STATUS.EM_ANDAMENTO,
+  aguardando_retorno: STATUS.AGUARDANDO_RETORNO,
+  admitido: STATUS.ADMITIDO,
+  negado: STATUS.NEGADO,
+  dispensado: STATUS.DISPENSADO,
+  concluida: STATUS.CONCLUIDA,
+  concluido: STATUS.CONCLUIDO,
 }
 
-const normalizarStatus = (valor) => NORMALIZA_STATUS[valor] ?? valor
+const chaveStatus = (valor) =>
+  valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_')
+
+const normalizarStatus = (valor) => NORMALIZA_STATUS[chaveStatus(valor)] ?? valor
 
 // Percorre objetos e listas recursivamente, normalizando apenas chaves `status`.
 function normalizarPayload(dados) {

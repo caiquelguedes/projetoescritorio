@@ -6,6 +6,7 @@ const { textoObrigatorio } = require('../validacao')
 const {
   PERFIL,
   PERFIS_GESTORES,
+  PERFIS_COORDENADORES,
   STATUS_PROJETO,
   STATUS_INSCRICAO,
 } = require('../constants')
@@ -42,7 +43,7 @@ router.get('/minhas', exigirPerfil(PERFIL.DISCENTE), (req, res) => {
 router.get('/', (req, res) => {
   const filtros = {}
   if (req.usuario.perfil === PERFIL.DISCENTE) filtros.discenteId = req.usuario.id
-  if ([PERFIL.DOCENTE, PERFIL.SERVIDOR].includes(req.usuario.perfil)) {
+  if (PERFIS_COORDENADORES.includes(req.usuario.perfil)) {
     filtros.coordenadorId = req.usuario.id
   }
   if (req.query.status) filtros.status = String(req.query.status)

@@ -115,9 +115,13 @@ export default function MeusProjetos({ versao, onChange, avisar }) {
                       className="botao botao--secundario"
                       onClick={() => marcarRetorno(inscricao.id)}
                       disabled={
-                        [STATUS.AGUARDANDO_RETORNO, STATUS.CONCLUIDA].includes(
-                          inscricao.status,
-                        ) ||
+                        [
+                          STATUS.AGUARDANDO_RETORNO,
+                          STATUS.ADMITIDO,
+                          STATUS.NEGADO,
+                          STATUS.DISPENSADO,
+                          STATUS.CONCLUIDA,
+                        ].includes(inscricao.status) ||
                         enviando === inscricao.id
                       }
                     >

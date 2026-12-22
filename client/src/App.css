@@ -371,6 +371,10 @@
   background: #ffeadb;
   color: #c2410c;
 }
+.badge--vermelho {
+  background: #fef2f2;
+  color: #b91c1c;
+}
 .badge--cinza {
   background: #eef1f5;
   color: #556174;

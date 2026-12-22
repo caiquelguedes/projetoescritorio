@@ -8,6 +8,9 @@ const FILTROS = [
   { id: STATUS.EM_CONTATO, label: STATUS_LABEL.em_contato },
   { id: STATUS.EM_ANDAMENTO, label: STATUS_LABEL.em_andamento },
   { id: STATUS.AGUARDANDO_RETORNO, label: STATUS_LABEL.aguardando_retorno },
+  { id: STATUS.ADMITIDO, label: STATUS_LABEL.admitido },
+  { id: STATUS.NEGADO, label: STATUS_LABEL.negado },
+  { id: STATUS.DISPENSADO, label: STATUS_LABEL.dispensado },
   { id: STATUS.CONCLUIDA, label: STATUS_LABEL.concluida },
 ]
 
