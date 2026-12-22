@@ -8,8 +8,8 @@
 
 Hoje o cliente mantém:
 
-- token em `localStorage` (`client/src/api.js`: `localStorage.getItem('edauro:token')`);
-- usuário em `localStorage` (`client/src/App.jsx`: `edauro:usuario`);
+- token em `localStorage` (`client/src/api.js`: `localStorage.getItem('esd:token')`);
+- usuário em `localStorage` (`client/src/App.jsx`: `esd:usuario`);
 - login com credencial demo e lista pública de perfis (`GET /api/auth/usuarios`).
 
 Riscos: XSS pode exfiltrar token e dados de sessão; não há expiração/renovação tratada; endpoints demo ficam disponíveis em produção.

@@ -186,7 +186,7 @@ export default function MinhasInscricoes({ versao, onChange, avisar }) {
       )}
 
       {certificado && (
-        <Modal titulo="Certificado EDAURDO" onFechar={() => setCertificado(null)}>
+        <Modal titulo="Certificado Escritório de Soluções Digitais" onFechar={() => setCertificado(null)}>
           <div className="certificado">
             <p className="olho">Certificamos que</p>
             <h3>{certificado.discente?.nome}</h3>

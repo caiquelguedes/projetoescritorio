@@ -33,7 +33,7 @@ export default function Login({ usuarios, onLogin, erro, conectando }) {
             E
           </div>
           <div>
-            <strong className="marca__nome">EDAURO</strong>
+            <strong className="marca__nome">Escritório de Soluções Digitais</strong>
             <span className="marca__legenda">Projetos de extensão e pesquisa</span>
           </div>
         </div>

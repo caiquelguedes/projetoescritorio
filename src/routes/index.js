@@ -3,7 +3,7 @@ const express = require('express')
 const router = express.Router()
 
 router.get('/health', (req, res) => {
-  res.json({ ok: true, servico: 'EDAURO API', agora: new Date().toISOString() })
+  res.json({ ok: true, servico: 'Escritório de Soluções Digitais API', agora: new Date().toISOString() })
 })
 
 router.use('/auth', require('./auth'))

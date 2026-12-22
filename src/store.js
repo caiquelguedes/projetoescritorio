@@ -59,7 +59,7 @@ const usuarios = [
   },
   {
     id: 'usr-admin',
-    nome: 'Administração EDAURDO',
+    nome: 'Administração Escritório de Soluções Digitais',
     perfil: PERFIL.ADMINISTRADOR,
     cpf: '65432198746',
     senha: SENHA_DEMO,
@@ -348,7 +348,7 @@ function registrarEmail(mensagem) {
   const registro = { id: proximoId('mail'), ...mensagem, enviadoEm: agora() }
   emails.push(registro)
   console.log(
-    `[EDAURO][E-MAIL] Para: ${registro.para} | Assunto: ${registro.assunto}`,
+    `[ESD][E-MAIL] Para: ${registro.para} | Assunto: ${registro.assunto}`,
   )
   return registro
 }

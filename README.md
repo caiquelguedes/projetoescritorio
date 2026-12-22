@@ -1,4 +1,4 @@
-# EDAURDO
+# Escritório de Soluções Digitais
 
 Protótipo funcional do fluxo de projetos de extensão/pesquisa: mural público (dados básicos), manifestação de interesse, notificação do CAEX, liberação do contato da coordenação, relatório final e certificado.
 
@@ -38,7 +38,7 @@ O acesso é por **CPF e senha**. O CPF pode ser digitado com ou sem pontuação;
 | Docente | Prof. Carlos Eduardo Rocha | `987.654.321-00` |
 | Servidor | Marta Helena Souza | `456.789.123-64` |
 | CAEX | Equipe CAEX | `321.654.987-91` |
-| Administrador | Administração EDAURDO | `654.321.987-46` |
+| Administrador | Administração Escritório de Soluções Digitais | `654.321.987-46` |
 
 Esses CPFs são fictícios e servem apenas ao protótipo. Em produção, a autenticação deve vir do SIGA/SSO.
 

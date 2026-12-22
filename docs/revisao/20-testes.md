@@ -83,7 +83,7 @@ vi.mock('./api', () => ({
 }));
 
 function seedUsuario(perfil) {
-  localStorage.setItem('edauro:usuario', JSON.stringify({ id: 'u1', nome: 'Ana', perfil }));
+  localStorage.setItem('esd:usuario', JSON.stringify({ id: 'u1', nome: 'Ana', perfil }));
 }
 
 describe('navegação por perfil', () => {

@@ -36,7 +36,7 @@ function abaInicial(perfil) {
 
 function usuarioSalvo() {
   try {
-    return JSON.parse(localStorage.getItem('edauro:usuario') ?? 'null')
+    return JSON.parse(localStorage.getItem('esd:usuario') ?? 'null')
   } catch {
     return null
   }
@@ -75,7 +75,7 @@ export default function App() {
     try {
       const dados = await api.login(cpf, senha)
       definirToken(dados.token)
-      localStorage.setItem('edauro:usuario', JSON.stringify(dados.usuario))
+      localStorage.setItem('esd:usuario', JSON.stringify(dados.usuario))
       setUsuario(dados.usuario)
       setAba(abaInicial(dados.usuario.perfil))
       setVersao((anterior) => anterior + 1)
@@ -88,7 +88,7 @@ export default function App() {
 
   function sair() {
     definirToken(null)
-    localStorage.removeItem('edauro:usuario')
+    localStorage.removeItem('esd:usuario')
     setUsuario(null)
     setAba('mural')
     setToast(null)

@@ -1,7 +1,7 @@
 {
-  "name": "edauro",
+  "name": "escritorio-solucoes-digitais",
   "version": "1.0.0",
-  "description": "EDAURO — mural de projetos, inscrições e certificados",
+  "description": "Escritório de Soluções Digitais — mural de projetos, inscrições e certificados",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",

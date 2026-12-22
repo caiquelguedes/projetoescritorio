@@ -1,4 +1,4 @@
-﻿# ADRs — EDAURDO
+﻿# ADRs — Escritório de Soluções Digitais
 
 - [0001 — Máquina de estados de projeto e inscrição](./0001-maquina-de-estados.md)
 - [0002 — Estratégia de sessão e credenciais](./0002-sessao-e-credenciais.md)

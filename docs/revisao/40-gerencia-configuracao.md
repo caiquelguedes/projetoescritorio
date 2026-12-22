@@ -9,7 +9,7 @@
 - **Sem `.nvmrc`/`engines`** (risco de drift de Node).
 - **Sem `.env.example`** (há uso de `VITE_API_URL` e `PORT`).
 - **`.gitignore` existe no client**, mas precisa cobrir artefatos raiz/dist/env locais de forma consistente.
-- **README existe**, mas está desatualizado em relação ao produto (menciona "Pesquisa" no texto; branding EDAURDO/EDAURO misto) e não documenta regras negativas/arquitetura/perfis completos.
+- **README existe**, mas está desatualizado em relação ao produto (menciona "Pesquisa" no texto; branding inconsistente) e não documenta regras negativas/arquitetura/perfis completos.
 - **Sem ADRs**.
 - **Duplicação CSS**: `.badge--cinza` e `.badge--neutro` idênticos (`App.css` L367-374); `.avatar--docente` e `.avatar--servidor` idênticos (`App.css` L1205-1209).
 - **Tokens duplicados conceitualmente**: cores hardcoded em vários pontos (`#fff`, `#b8c6da`, `#cfe0f6`) fora de tokens.
@@ -199,7 +199,7 @@ export default defineConfig({
 
 ```jsx
 <footer className="rodape">
-  EDAURDO — protótipo integrado aos dados institucionais (SIGA/UFJF) · v{__APP_VERSION__}
+  Escritório de Soluções Digitais · protótipo integrado aos dados institucionais (SIGA/UFJF) · v{__APP_VERSION__}
 </footer>
 ```
 
@@ -261,7 +261,7 @@ Ou CSS Modules por componente (`Login.module.css`) se o time quiser escopo local
 **Leitura de storage única:**
 ```js
 // api.js
-const TOKEN_KEY = 'edauro:token';
+const TOKEN_KEY = 'esd:token';
 export function obterToken() { return localStorage.getItem(TOKEN_KEY); }
 // remover cache em variável de módulo ou sincronizar explicitamente.
 ```

@@ -1,4 +1,4 @@
-﻿# Revisão técnica — EDAURDO (protótipo)
+﻿# Revisão técnica — Escritório de Soluções Digitais (protótipo)
 
 ## Escopo e método
 

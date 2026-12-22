@@ -10,9 +10,9 @@ O sistema é **à parte do SIGA**, mas usa dados do BD da UFJF. O acesso é feit
 
 ## Decisão
 
-O EDAURDO pode **ler** dados acadêmicos necessários para identificação/elegibilidade informativa (nome, vínculo ativo, perfil docente/servidor/discente, curso/departamento) por integração controlada.
+O Escritório de Soluções Digitais pode **ler** dados acadêmicos necessários para identificação/elegibilidade informativa (nome, vínculo ativo, perfil docente/servidor/discente, curso/departamento) por integração controlada.
 
-O EDAURDO **não pode**:
+O Escritório de Soluções Digitais **não pode**:
 
 1. lançar horas no histórico acadêmico;
 2. criar ou alterar transações bancárias de bolsa;

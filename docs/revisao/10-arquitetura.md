@@ -204,7 +204,7 @@ Ganho: cache, dedupe, loading/error por query, invalidação precisa, retry conf
 // api.js — tratamento de 401 (incremental)
 if (resposta.status === 401) {
   definirToken(null);
-  localStorage.removeItem('edauro:usuario');
+  localStorage.removeItem('esd:usuario');
   window.dispatchEvent(new CustomEvent('auth:expirada'));
   throw new Error('Sessão expirada. Entre novamente.');
 }

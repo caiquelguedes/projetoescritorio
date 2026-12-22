@@ -1,4 +1,4 @@
-﻿# Revisão técnica — EDAURDO
+﻿# Revisão técnica — Escritório de Soluções Digitais
 
 Índice:
 

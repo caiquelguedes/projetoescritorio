@@ -24,7 +24,7 @@ function exigirPerfil(...perfisPermitidos) {
 }
 
 function erroGlobal(erro, req, res, next) {
-  console.error('[EDAURO][ERRO]', erro)
+  console.error('[ESD][ERRO]', erro)
   if (res.headersSent) return next(erro)
 
   return res.status(erro.status ?? 500).json({

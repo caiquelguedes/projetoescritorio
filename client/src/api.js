@@ -1,11 +1,11 @@
 const BASE = import.meta.env.VITE_API_URL ?? '/api'
 
-let token = localStorage.getItem('edauro:token')
+let token = localStorage.getItem('esd:token')
 
 export function definirToken(novoToken) {
   token = novoToken
-  if (novoToken) localStorage.setItem('edauro:token', novoToken)
-  else localStorage.removeItem('edauro:token')
+  if (novoToken) localStorage.setItem('esd:token', novoToken)
+  else localStorage.removeItem('esd:token')
 }
 
 export function obterToken() {
