@@ -19,6 +19,7 @@ const usuarios = [
     perfil: PERFIL.DISCENTE,
     cpf: '11144477735',
     senha: SENHA_DEMO,
+    matricula: '2026010112',
     curso: 'Ciência da Computação',
     email: 'ana.lima@discente.ufjf.br',
   },
@@ -28,6 +29,7 @@ const usuarios = [
     perfil: PERFIL.DISCENTE,
     cpf: '12345678909',
     senha: SENHA_DEMO,
+    matricula: '2026010487',
     curso: 'Engenharia de Software',
     email: 'joao.alves@discente.ufjf.br',
   },
@@ -37,6 +39,7 @@ const usuarios = [
     perfil: PERFIL.DOCENTE,
     cpf: '98765432100',
     senha: SENHA_DEMO,
+    siape: '1234567',
     departamento: 'Departamento de Computação',
     email: 'carlos.rocha@ufjf.br',
   },
@@ -46,7 +49,8 @@ const usuarios = [
     perfil: PERFIL.SERVIDOR,
     cpf: '45678912364',
     senha: SENHA_DEMO,
-    departamento: 'Pró-Reitoria de Extensão',
+    siape: '7654321',
+    setor: 'Pró-Reitoria de Extensão',
     email: 'marta.souza@ufjf.br',
   },
   {
@@ -55,6 +59,7 @@ const usuarios = [
     perfil: PERFIL.CAEX,
     cpf: '32165498791',
     senha: SENHA_DEMO,
+    setor: 'Coordenação de Atividades Complementares e Extensão',
     email: 'caex@ufjf.br',
   },
   {
@@ -63,6 +68,7 @@ const usuarios = [
     perfil: PERFIL.ADMINISTRADOR,
     cpf: '65432198746',
     senha: SENHA_DEMO,
+    setor: 'Escritório de Soluções Digitais',
     email: 'administracao@ufjf.br',
   },
 ]
@@ -166,15 +172,7 @@ function dadosPublicos(usuario) {
 }
 
 function listarUsuarios() {
-  return usuarios.map(({ id, nome, perfil, cpf, curso, departamento, email }) => ({
-    id,
-    nome,
-    perfil,
-    cpf,
-    curso,
-    departamento,
-    email,
-  }))
+  return usuarios.map(dadosPublicos)
 }
 
 function usuarioPorId(id) {
@@ -377,8 +375,8 @@ function buscarCertificado(codigo) {
 function resumoDoUsuario(id) {
   const usuario = usuarioPorId(id)
   if (!usuario) return undefined
-  const { id: usuarioId, nome, perfil, email, curso, departamento } = usuario
-  return { id: usuarioId, nome, perfil, email, curso, departamento }
+  const { id: usuarioId, nome, perfil, email, curso, departamento, setor } = usuario
+  return { id: usuarioId, nome, perfil, email, curso, departamento, setor }
 }
 
 module.exports = {

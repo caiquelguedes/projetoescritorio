@@ -44,6 +44,26 @@ async function main() {
   const saude = await requisitar('/health')
   conferir(saude.ok === true, 'API responde')
 
+  const pessoas = await requisitar('/auth/usuarios')
+  const camposPorPerfil = {
+    discente: ['matricula'],
+    docente: ['siape', 'departamento'],
+    servidor: ['siape', 'setor'],
+    caex: ['setor'],
+    administrador: ['setor'],
+  }
+  conferir(
+    Object.entries(camposPorPerfil).every(([perfil, campos]) =>
+      pessoas.some(
+        (pessoa) =>
+          pessoa.perfil === perfil &&
+          campos.every((campo) => typeof pessoa[campo] === 'string' && pessoa[campo]) &&
+          !('senha' in pessoa),
+      ),
+    ),
+    'usuarios expoem campos especificos por perfil sem senha',
+  )
+
   const ana = await login(CPF_ANA)
   const caex = await login(CPF_CAEX)
   const carlos = await login(CPF_CARLOS)

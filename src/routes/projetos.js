@@ -64,7 +64,10 @@ router.get('/:id', (req, res) => {
     coordenador: projeto.coordenador
       ? {
           nome: projeto.coordenador.nome,
-          departamento: projeto.coordenador.departamento ?? projeto.coordenador.curso,
+          departamento:
+            projeto.coordenador.departamento ??
+            projeto.coordenador.setor ??
+            projeto.coordenador.curso,
         }
       : undefined,
   })
