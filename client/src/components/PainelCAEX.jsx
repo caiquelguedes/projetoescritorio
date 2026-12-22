@@ -254,7 +254,10 @@ function NovoProjeto({ usuarios, onChange, avisar }) {
       await api.criarProjeto({
         ...formulario,
         vagas: Number(formulario.vagas),
-        requisitos: formulario.requisitos.split('\n'),
+        requisitos: formulario.requisitos
+          .split(/\r?\n/)
+          .map((linha) => linha.trim())
+          .filter(Boolean),
       })
       avisar('Projeto publicado no mural!')
       setFormulario({ ...FORMULARIO_VAZIO, coordenadorId: formulario.coordenadorId })
