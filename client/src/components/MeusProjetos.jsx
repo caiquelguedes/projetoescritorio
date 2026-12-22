@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import { STATUS } from '../constants.js'
 import StatusBadge from './StatusBadge.jsx'
 
 export default function MeusProjetos({ versao, onChange, avisar }) {
@@ -114,7 +115,9 @@ export default function MeusProjetos({ versao, onChange, avisar }) {
                       className="botao botao--secundario"
                       onClick={() => marcarRetorno(inscricao.id)}
                       disabled={
-                        ['aguardando retorno', 'concluída'].includes(inscricao.status) ||
+                        [STATUS.AGUARDANDO_RETORNO, STATUS.CONCLUIDA].includes(
+                          inscricao.status,
+                        ) ||
                         enviando === inscricao.id
                       }
                     >
