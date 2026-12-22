@@ -2,9 +2,12 @@ import { PERFIL_CAMPOS, PERFIL_CAMPO_LABEL, PERFIL_LABEL } from '../constants.js
 
 export default function Layout({ usuario, abas, abaAtiva, onTrocarAba, onSair, children }) {
   const identificadorInstitucional = (PERFIL_CAMPOS[usuario.perfil] ?? [])
-    .map((campo) =>
-      usuario[campo] ? `${PERFIL_CAMPO_LABEL[campo] ?? campo} ${usuario[campo]}` : null,
-    )
+    .map((campo) => {
+      const valor = usuario[campo]
+      if (!valor) return null
+      const rotulo = PERFIL_CAMPO_LABEL[campo] ?? campo
+      return valor.toLowerCase().startsWith(rotulo.toLowerCase()) ? valor : `${rotulo} ${valor}`
+    })
     .filter(Boolean)
     .join(' · ')
 
