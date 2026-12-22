@@ -1,14 +1,10 @@
-const ESTILOS = {
-  Disponível: 'verde',
-  'Em andamento': 'azul',
-  'Aguardando retorno': 'amarelo',
-  Concluído: 'cinza',
-  'em contato': 'amarelo',
-  'em andamento': 'azul',
-  'aguardando retorno': 'laranja',
-  concluída: 'verde',
-}
+// StatusBadge.jsx
+import { STATUS_LABEL, STATUS_COR } from '../constants.js'
 
 export default function StatusBadge({ status }) {
-  return <span className={`badge badge--${ESTILOS[status] ?? 'neutro'}`}>{status}</span>
+  return (
+    <span className={`badge badge--${STATUS_COR[status] ?? 'neutro'}`}>
+      {STATUS_LABEL[status] ?? status}
+    </span>
+  )
 }
