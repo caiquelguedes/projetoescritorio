@@ -154,7 +154,9 @@ function Notificacoes({ versao, onChange, avisar }) {
   const [notificacoes, setNotificacoes] = useState([])
   const [carregando, setCarregando] = useState(true)
   const avisarRef = useRef(avisar)
-  avisarRef.current = avisar
+  useEffect(() => {
+    avisarRef.current = avisar
+  })
 
   useEffect(() => {
     let ativo = true
@@ -368,7 +370,9 @@ function Auditoria({ versao, avisar }) {
   const [emails, setEmails] = useState([])
   const [carregando, setCarregando] = useState(true)
   const avisarRef = useRef(avisar)
-  avisarRef.current = avisar
+  useEffect(() => {
+    avisarRef.current = avisar
+  })
 
   useEffect(() => {
     let ativo = true
