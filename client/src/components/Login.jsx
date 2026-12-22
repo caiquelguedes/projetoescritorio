@@ -55,10 +55,7 @@ export default function Login({ usuarios, onLogin, erro, onLimparErro, conectand
           <div className="marca__selo" aria-hidden="true">
             E
           </div>
-          <div>
-            <strong className="marca__nome">Escritório de Soluções Digitais</strong>
-            <span className="marca__legenda">Projetos de extensão e pesquisa</span>
-          </div>
+          <strong className="marca__nome">Escritório Digital</strong>
         </div>
 
         <h1>

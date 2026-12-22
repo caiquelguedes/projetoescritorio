@@ -30,7 +30,7 @@ if (fs.existsSync(diretorioClient)) {
   app.get('/', (req, res) => {
     res.type('html').send(`
       <main style="font-family:system-ui;max-width:44rem;margin:4rem auto;line-height:1.5">
-        <h1>Escritório de Soluções Digitais · API</h1>
+        <h1>Escritório Digital · API</h1>
         <p>Servidor rodando. A interface fica em <code>client/</code> (execute <code>npm run dev</code> lá).</p>
         <p>Health check: <a href="/api/health"><code>/api/health</code></a></p>
       </main>

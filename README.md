@@ -1,9 +1,10 @@
-# Escritório de Soluções Digitais (ESD)
+# Escritório Digital
 
-Protótipo funcional do fluxo de projetos de extensão e pesquisa da UFJF: mural de oportunidades liberadas pelo CAEX, manifestação de interesse, notificação da coordenação, liberação de contato, relatório final e emissão de certificado.
+Protótipo funcional do fluxo de projetos de extensão da UFJF: mural de oportunidades liberadas pelo CAEX, manifestação de interesse, notificação da coordenação, liberação de contato, relatório final e emissão de certificado.
 
-- **Nome completo:** Escritório de Soluções Digitais
-- **Nome curto / sigla:** ESD (usada em chaves de armazenamento local e logs)
+- **Nome oficial / documental:** Escritório de Soluções Digitais para apoio a Projetos de Extensão (usado no certificado, nos e-mails e na documentação)
+- **Nome curto exibido na UI:** Escritório Digital
+- **Sigla técnica:** ESD (chaves de armazenamento local e logs)
 
 ## Como executar
 

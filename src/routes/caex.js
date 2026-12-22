@@ -111,7 +111,7 @@ router.patch('/inscricoes/:id/certificar', (req, res) => {
 
   store.registrarEmail({
     para: inscricao.discente?.email ?? '',
-    assunto: `Certificado Escritório de Soluções Digitais ${certificado.codigo}`,
+    assunto: `Certificado Escritório de Soluções Digitais para apoio a Projetos de Extensão ${certificado.codigo}`,
     corpo: `Parabéns, ${inscricao.discente?.nome}! O certificado de conclusão do projeto "${inscricao.projeto?.titulo}" foi emitido. Código: ${certificado.codigo}.`,
   })
 

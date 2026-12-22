@@ -19,10 +19,7 @@ export default function Layout({ usuario, abas, abaAtiva, onTrocarAba, onSair, c
             <div className="marca__selo" aria-hidden="true">
               E
             </div>
-            <div>
-              <strong className="marca__nome">Escritório de Soluções Digitais</strong>
-              <span className="marca__legenda">Projetos de extensão e pesquisa</span>
-            </div>
+            <strong className="marca__nome">Escritório Digital</strong>
           </div>
 
           <div className="cabecalho__usuario">
