@@ -12,6 +12,37 @@ export function obterToken() {
   return token
 }
 
+const NORMALIZA_STATUS = {
+  'Disponível': 'disponivel',
+  'disponivel': 'disponivel',
+  'Em contato': 'em_contato',
+  'em contato': 'em_contato',
+  'Em andamento': 'em_andamento',
+  'em andamento': 'em_andamento',
+  'Aguardando retorno': 'aguardando_retorno',
+  'aguardando retorno': 'aguardando_retorno',
+  'Concluído': 'concluida',
+  'concluída': 'concluida',
+  'concluida': 'concluida',
+}
+
+const normalizarStatus = (valor) => NORMALIZA_STATUS[valor] ?? valor
+
+function normalizarPayload(dados) {
+  if (Array.isArray(dados)) return dados.map(normalizarPayload)
+  if (!dados || typeof dados !== 'object') return dados
+
+  const resultado = {}
+  for (const [chave, valor] of Object.entries(dados)) {
+    if (chave === 'status' && typeof valor === 'string') {
+      resultado[chave] = normalizarStatus(valor)
+    } else {
+      resultado[chave] = normalizarPayload(valor)
+    }
+  }
+  return resultado
+}
+
 async function requisitar(caminho, { metodo = 'GET', corpo, autenticado = true } = {}) {
   const cabecalhos = { 'Content-Type': 'application/json' }
   if (autenticado && token) cabecalhos.Authorization = `Bearer ${token}`
@@ -24,7 +55,7 @@ async function requisitar(caminho, { metodo = 'GET', corpo, autenticado = true }
 
   const dados = await resposta.json().catch(() => ({}))
   if (!resposta.ok) throw new Error(dados.erro ?? `Falha na requisição (${resposta.status}).`)
-  return dados
+  return normalizarPayload(dados)
 }
 
 export const api = {
