@@ -29,3 +29,21 @@ export const STATUS_COR = {
   aguardando_retorno: 'laranja',
   concluida: 'verde',
 }
+
+export const PERFIL_CAMPOS = {
+  discente: ['matricula'],
+  docente: ['siape', 'departamento'],
+  servidor: ['siape', 'setor'],
+  caex: ['setor'],
+  administrador: ['setor'],
+}
+
+export const PERFIL_CAMPO_LABEL = {
+  matricula: 'Matrícula',
+  siape: 'SIAPE',
+  departamento: 'Departamento',
+  setor: 'Setor',
+}
+
+export const isCoordenadorPotencial = (usuario) =>
+  ['docente', 'servidor'].includes(usuario.perfil)
