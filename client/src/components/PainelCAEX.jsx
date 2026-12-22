@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
+import { STATUS, STATUS_LABEL } from '../constants.js'
 import StatusBadge from './StatusBadge.jsx'
 
 const FILTROS = [
   { id: 'todas', label: 'Todas' },
-  { id: 'em contato', label: 'Em contato' },
-  { id: 'em andamento', label: 'Em andamento' },
-  { id: 'aguardando retorno', label: 'Aguardando retorno' },
-  { id: 'concluída', label: 'Concluídas' },
+  { id: STATUS.EM_CONTATO, label: STATUS_LABEL.em_contato },
+  { id: STATUS.EM_ANDAMENTO, label: STATUS_LABEL.em_andamento },
+  { id: STATUS.AGUARDANDO_RETORNO, label: STATUS_LABEL.aguardando_retorno },
+  { id: STATUS.CONCLUIDA, label: STATUS_LABEL.concluida },
 ]
 
 function Solicitacoes({ versao, onChange, avisar }) {
@@ -98,7 +99,7 @@ function Solicitacoes({ versao, onChange, avisar }) {
               </div>
 
               <div className="cartao-inscricao__acoes">
-                {inscricao.status === 'em contato' && (
+                {inscricao.status === STATUS.EM_CONTATO && (
                   <button
                     type="button"
                     className="botao botao--primario"
@@ -109,7 +110,7 @@ function Solicitacoes({ versao, onChange, avisar }) {
                   </button>
                 )}
 
-                {inscricao.relatorio && inscricao.status !== 'concluída' && (
+                {inscricao.relatorio && inscricao.status !== STATUS.CONCLUIDA && (
                   <button
                     type="button"
                     className="botao botao--sucesso"
