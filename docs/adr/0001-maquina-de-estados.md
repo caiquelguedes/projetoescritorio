@@ -50,5 +50,5 @@ dispensada -> (terminal)
 ## Consequências
 
 - Positivas: vocabulário único; transições testáveis; menos branches espalhados; UI e backend alinhados.
-- Negativas: exige migração dos valores atuais (`'concluída'`, `'Disponível'`) e atualização de filtros/StatusBadge.
+- Negativas: exige migração dos rótulos legados com acento/espaço para códigos canônicos em `snake_case`, além da atualização de filtros/StatusBadge.
 - Risco mitigado: fazer migração por fatias com testes de caracterização.
