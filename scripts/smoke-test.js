@@ -1,5 +1,6 @@
 // Teste rápido de ponta a ponta. Requer a API rodando em http://localhost:3001.
 const BASE = process.env.API_URL ?? 'http://localhost:3001/api'
+const { STATUS_INSCRICAO } = require('../src/constants')
 
 async function requisitar(caminho, { metodo = 'GET', token, corpo } = {}) {
   const resposta = await fetch(`${BASE}${caminho}`, {
@@ -72,7 +73,10 @@ async function main() {
     metodo: 'POST',
     token: ana,
   })
-  conferir(inscricao.status === 'em contato', 'interesse gera status "em contato"')
+  conferir(
+    inscricao.status === STATUS_INSCRICAO.EM_CONTATO,
+    'interesse gera status inicial de contato',
+  )
 
   const muralDepois = await requisitar('/projetos', { token: ana })
   conferir(muralDepois.length === 3, 'projeto solicitado sai do mural')
@@ -117,7 +121,8 @@ async function main() {
     token: caex,
   })
   conferir(
-    resultado.inscricao.status === 'concluída' && Boolean(resultado.certificado.codigo),
+    resultado.inscricao.status === STATUS_INSCRICAO.CONCLUIDA &&
+      Boolean(resultado.certificado.codigo),
     'CAEX emite certificado',
   )
 
