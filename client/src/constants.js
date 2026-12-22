@@ -5,3 +5,27 @@ export const PERFIL_LABEL = {
   caex: 'CAEX',
   administrador: 'Administrador',
 }
+
+export const STATUS = {
+  DISPONIVEL: 'disponivel',
+  EM_CONTATO: 'em_contato',
+  EM_ANDAMENTO: 'em_andamento',
+  AGUARDANDO_RETORNO: 'aguardando_retorno',
+  CONCLUIDA: 'concluida',
+}
+
+export const STATUS_LABEL = {
+  disponivel: 'Disponível',
+  em_contato: 'Em contato',
+  em_andamento: 'Em andamento',
+  aguardando_retorno: 'Aguardando retorno',
+  concluida: 'Concluída',
+}
+
+export const STATUS_COR = {
+  disponivel: 'verde',
+  em_contato: 'amarelo',
+  em_andamento: 'azul',
+  aguardando_retorno: 'laranja',
+  concluida: 'verde',
+}
