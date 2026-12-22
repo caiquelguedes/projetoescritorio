@@ -235,6 +235,10 @@ export default function MinhasInscricoes({ versao, onChange, avisar }) {
               <br />
               Emitido em {new Date(certificado.emitidoEm).toLocaleDateString('pt-BR')}
             </div>
+            <p className="texto-suave">
+              Este é o único artefato emitido pelo sistema: não há lançamento de horas no
+              histórico acadêmico nem de bolsa.
+            </p>
           </div>
         </Modal>
       )}

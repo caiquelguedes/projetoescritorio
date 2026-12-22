@@ -4,9 +4,14 @@ import { STATUS } from './constants.js'
 // Bearer quando há sessão, converte erros em Error(dados.erro) e normaliza o
 // campo `status` (de projetos e inscrições) para o enum canônico de
 // client/src/constants.js.
-// Contrato com a API real (UFJF): o backend deve devolver status em snake_case
+// Contrato com a API real (UFJF): sistema à parte do SIGA, que consulta dados
+// acadêmicos do BD da UFJF em modo somente leitura (identificação por CPF,
+// vínculo, curso/departamento). O backend deve devolver status em snake_case
 // dentro dos conjuntos STATUS_PROJETO / STATUS_INSCRICAO; o mapa abaixo tolera
 // variações de acento, maiúsculas/minúsculas e espaços dos rótulos do mock.
+// Não existem operações de escrita acadêmica, lançamento de horas no histórico
+// ou transações bancárias/folha de bolsa: o único artefato emitido é o
+// certificado (GET /inscricoes/certificados/:codigo).
 const BASE = import.meta.env.VITE_API_URL ?? '/api'
 
 let token = localStorage.getItem('esd:token')

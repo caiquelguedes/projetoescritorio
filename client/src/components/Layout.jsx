@@ -56,7 +56,7 @@ export default function Layout({ usuario, abas, abaAtiva, onTrocarAba, onSair, c
       <main className="conteudo">{children}</main>
 
       <footer className="rodape">
-        Escritório de Soluções Digitais · protótipo integrado aos dados institucionais (SIGA/UFJF)
+        Escritório de Soluções Digitais · protótipo demonstrativo · dados acadêmicos somente leitura (SIGA/UFJF)
       </footer>
     </div>
   )

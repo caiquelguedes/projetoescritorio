@@ -125,6 +125,19 @@ Com a união, o compilador garante acesso seguro a `usuario.matricula` ou `usuar
 6. **Voltar como CAEX**: em *Solicitações*, emitir o **certificado** → inscrição `concluida`, badge *Concluída* e código verificável; em *Minhas inscrições* o discente vê o modal do certificado. A verificação pública do certificado está em `GET /api/inscricoes/certificados/:codigo`.
 7. **Cadastrar projeto**: como CAEX, abrir *Novo projeto*, escolher coordenador docente/servidor e informar requisitos um por linha (linhas vazias e espaços são descartados). O projeto aparece no mural com status `disponivel`.
 
+## Escopo e restrições (SIGA / UFJF)
+
+O sistema é **à parte do SIGA**, mas consulta dados acadêmicos do BD da UFJF em **modo somente leitura** (identificação por CPF, vínculo ativo, curso/departamento). A carga horária exibida nos projetos é informativa.
+
+Vedações explícitas do protótipo e da integração futura:
+
+- **Não lança horas** no histórico acadêmico do discente.
+- **Não registra transações bancárias nem folha de bolsa** (nenhum cálculo ou pagamento de bolsa).
+- **Não altera dados acadêmicos** do aluno nem do servidor/docente.
+- **Único artefato final emitido: o certificado** de participação, com código de verificação pública.
+
+Nenhuma rota da API mock executa essas operações proibidas; `client/src/api.js` documenta esse contrato para a API real.
+
 ## Contrato da API
 
 Base: `/api` (proxy Vite no desenvolvimento). Autenticação: `Authorization: Bearer <token>` obtido em `POST /api/auth/login`; erros retornam `{ "erro": "..." }` com status HTTP adequado (400, 401, 403, 404, 409).
