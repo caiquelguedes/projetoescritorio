@@ -11,7 +11,7 @@ const INICIAIS = {
 
 const SENHA_DEMO = 'senha123'
 
-export default function Login({ usuarios, onLogin, erro, conectando }) {
+export default function Login({ usuarios, onLogin, erro, onLimparErro, conectando }) {
   const [cpf, setCpf] = useState('')
   const [senha, setSenha] = useState('')
 
@@ -23,6 +23,7 @@ export default function Login({ usuarios, onLogin, erro, conectando }) {
   function preencher(usuario) {
     setCpf(usuario.cpf)
     setSenha(SENHA_DEMO)
+    onLimparErro()
   }
 
   return (
@@ -72,7 +73,10 @@ export default function Login({ usuarios, onLogin, erro, conectando }) {
           <input
             id="cpf"
             value={cpf}
-            onChange={(evento) => setCpf(evento.target.value)}
+            onChange={(evento) => {
+              setCpf(evento.target.value)
+              onLimparErro()
+            }}
             placeholder="000.000.000-00"
             inputMode="numeric"
             autoComplete="username"
@@ -83,7 +87,10 @@ export default function Login({ usuarios, onLogin, erro, conectando }) {
             id="senha"
             type="password"
             value={senha}
-            onChange={(evento) => setSenha(evento.target.value)}
+            onChange={(evento) => {
+              setSenha(evento.target.value)
+              onLimparErro()
+            }}
             placeholder="••••••••"
             autoComplete="current-password"
             disabled={conectando}

@@ -101,6 +101,7 @@ export default function App() {
           usuarios={usuarios}
           onLogin={entrar}
           erro={erroLogin}
+          onLimparErro={() => setErroLogin('')}
           conectando={conectando}
         />
         <Toast toast={toast} onFechar={() => setToast(null)} />
