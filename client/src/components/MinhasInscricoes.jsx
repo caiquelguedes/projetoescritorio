@@ -88,7 +88,7 @@ export default function MinhasInscricoes({ versao, onChange, avisar }) {
           <p className="olho">Acompanhamento</p>
           <h1>Minhas inscrições</h1>
           <p className="texto-suave">
-            Acompanhe cada etapa, converse com a coordenação e envie seu relatório final.
+            Acompanhe cada etapa, envie seu relatório final e consulte seu certificado.
           </p>
         </div>
       </div>
