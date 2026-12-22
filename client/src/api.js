@@ -1,3 +1,9 @@
+// Borda HTTP do cliente. Toda chamada passa por `requisitar`, que anexa o
+// Bearer quando há sessão, converte erros em Error(dados.erro) e normaliza o
+// campo `status` para o enum canônico de client/src/constants.js.
+// Contrato com a API real (UFJF): o backend deve devolver status em snake_case
+// (disponivel | em_contato | em_andamento | aguardando_retorno | concluida);
+// o mapa abaixo existe para tolerar os rótulos legados do mock em memória.
 const BASE = import.meta.env.VITE_API_URL ?? '/api'
 
 let token = localStorage.getItem('esd:token')
@@ -12,6 +18,7 @@ export function obterToken() {
   return token
 }
 
+// Rótulos legados do mock → códigos canônicos. Não altera regras de transição.
 const NORMALIZA_STATUS = {
   'Disponível': 'disponivel',
   'disponivel': 'disponivel',
@@ -28,6 +35,7 @@ const NORMALIZA_STATUS = {
 
 const normalizarStatus = (valor) => NORMALIZA_STATUS[valor] ?? valor
 
+// Percorre objetos e listas recursivamente, normalizando apenas chaves `status`.
 function normalizarPayload(dados) {
   if (Array.isArray(dados)) return dados.map(normalizarPayload)
   if (!dados || typeof dados !== 'object') return dados
