@@ -210,6 +210,12 @@ docs/adr/                 decisões de arquitetura
 docs/revisao/             revisão técnica e plano de melhorias
 ```
 
+## Pendências explícitas
+
+- **Chat / bate-papo entre usuários autorizados:** previsto para etapa futura, **pendente de decisão com o coordenador**. Não há tela, entidade nem endpoint de mensageria neste protótipo.
+- **Upload persistente de arquivo:** o protótipo registra relatório textual e apenas os metadados do anexo (`nome`, `tamanho`, `tipo`); armazenamento real em storage fica para integração futura.
+- **Integração SIGA/UFJF:** autenticação, leitura de dados acadêmicos, e-mails e certificados são simulados; a integração real (somente leitura acadêmica, sem escrita) é etapa futura.
+
 ## Dívidas técnicas e fora de escopo
 
 - Sem integração real com SIGA/BD/SSO da UFJF: login, e-mails e certificados são simulados (`verificarCredenciais` e `registrarEmail` em `src/store.js` são os pontos de troca).
