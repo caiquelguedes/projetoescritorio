@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
 import { STATUS, STATUS_LABEL } from '../constants.js'
 import StatusBadge from './StatusBadge.jsx'
@@ -153,6 +153,8 @@ function Solicitacoes({ versao, onChange, avisar }) {
 function Notificacoes({ versao, onChange, avisar }) {
   const [notificacoes, setNotificacoes] = useState([])
   const [carregando, setCarregando] = useState(true)
+  const avisarRef = useRef(avisar)
+  avisarRef.current = avisar
 
   useEffect(() => {
     let ativo = true
@@ -160,14 +162,14 @@ function Notificacoes({ versao, onChange, avisar }) {
       .then((dados) => {
         if (ativo) setNotificacoes(dados)
       })
-      .catch((falha) => avisar(falha.message, 'erro'))
+      .catch((falha) => avisarRef.current(falha.message, 'erro'))
       .finally(() => {
         if (ativo) setCarregando(false)
       })
     return () => {
       ativo = false
     }
-  }, [versao, avisar])
+  }, [versao])
 
   async function marcarLida(id) {
     try {
@@ -365,6 +367,8 @@ function NovoProjeto({ usuarios, onChange, avisar }) {
 function Auditoria({ versao, avisar }) {
   const [emails, setEmails] = useState([])
   const [carregando, setCarregando] = useState(true)
+  const avisarRef = useRef(avisar)
+  avisarRef.current = avisar
 
   useEffect(() => {
     let ativo = true
@@ -372,14 +376,14 @@ function Auditoria({ versao, avisar }) {
       .then((dados) => {
         if (ativo) setEmails(dados)
       })
-      .catch((falha) => avisar(falha.message, 'erro'))
+      .catch((falha) => avisarRef.current(falha.message, 'erro'))
       .finally(() => {
         if (ativo) setCarregando(false)
       })
     return () => {
       ativo = false
     }
-  }, [versao, avisar])
+  }, [versao])
 
   return (
     <div className="lista-notificacoes">
