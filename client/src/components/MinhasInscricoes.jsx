@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
-import { STATUS, STATUS_LABEL } from '../constants.js'
+import { STATUS, STATUS_INSCRICAO_ENCERRADOS, STATUS_LABEL } from '../constants.js'
 import Modal from './Modal.jsx'
 import RelatorioResumo from './RelatorioResumo.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
 function linhaDoTempo(inscricao) {
+  if (STATUS_INSCRICAO_ENCERRADOS.includes(inscricao.status)) {
+    return [
+      { titulo: 'Interesse manifestado', feita: true },
+      { titulo: `Encerrada: ${STATUS_LABEL[inscricao.status]}`, feita: true, encerramento: true },
+    ]
+  }
+
   const etapas = [
     { titulo: 'Interesse manifestado', feita: true },
     { titulo: 'Contato liberado pelo CAEX', feita: inscricao.contatoLiberado },
@@ -114,34 +121,53 @@ export default function MinhasInscricoes({ versao, onChange, avisar }) {
                 <StatusBadge status={inscricao.status} />
               </div>
 
-              <ol className="timeline">
+              <ol
+                className={`timeline ${
+                  STATUS_INSCRICAO_ENCERRADOS.includes(inscricao.status)
+                    ? 'timeline--encerrada'
+                    : ''
+                }`}
+              >
                 {linhaDoTempo(inscricao).map((etapa) => (
-                  <li key={etapa.titulo} className={etapa.feita ? 'timeline__feita' : ''}>
+                  <li
+                    key={etapa.titulo}
+                    className={`${etapa.feita ? 'timeline__feita' : ''} ${
+                      etapa.encerramento ? 'timeline__encerramento' : ''
+                    }`}
+                  >
                     <span className="timeline__marca" aria-hidden="true">
-                      {etapa.feita ? '✓' : ''}
+                      {etapa.feita ? (etapa.encerramento ? '×' : '✓') : ''}
                     </span>
                     {etapa.titulo}
                   </li>
                 ))}
               </ol>
 
-              {[STATUS.NEGADO, STATUS.DISPENSADO].includes(inscricao.status) && (
+              {inscricao.status === STATUS.NEGADO && (
+                <p className="alerta alerta--erro">
+                  Sua solicitação foi negada pelo CAEX. A inscrição foi encerrada: não há etapas
+                  pendentes nem envio de relatório.
+                </p>
+              )}
+              {inscricao.status === STATUS.DISPENSADO && (
                 <p className="alerta alerta--info">
-                  Situação da inscrição: {STATUS_LABEL[inscricao.status]}. Não há etapas pendentes.
+                  Situação da inscrição: {STATUS_LABEL.dispensado}. Não há etapas pendentes.
                 </p>
               )}
 
-              {inscricao.contatoCoordenador && (
-                <div className="caixa-destaque">
-                  <strong>Contato da coordenação liberado</strong>
-                  <span>{inscricao.contatoCoordenador.nome}</span>
-                  <a href={`mailto:${inscricao.contatoCoordenador.email}`}>
-                    {inscricao.contatoCoordenador.email}
-                  </a>
-                </div>
-              )}
+              {inscricao.contatoCoordenador &&
+                !STATUS_INSCRICAO_ENCERRADOS.includes(inscricao.status) && (
+                  <div className="caixa-destaque">
+                    <strong>Contato da coordenação liberado</strong>
+                    <span>{inscricao.contatoCoordenador.nome}</span>
+                    <a href={`mailto:${inscricao.contatoCoordenador.email}`}>
+                      {inscricao.contatoCoordenador.email}
+                    </a>
+                  </div>
+                )}
 
-              {inscricao.status === STATUS.CONCLUIDA && inscricao.certificadoCodigo ? (
+              {!STATUS_INSCRICAO_ENCERRADOS.includes(inscricao.status) &&
+                (inscricao.status === STATUS.CONCLUIDA && inscricao.certificadoCodigo ? (
                 <div className="caixa-certificado">
                   <div>
                     <strong>Certificado emitido</strong>
@@ -214,7 +240,7 @@ export default function MinhasInscricoes({ versao, onChange, avisar }) {
                 <p className="texto-suave">
                   Aguardando o CAEX liberar o contato da coordenação.
                 </p>
-              )}
+              ))}
             </article>
           ))}
         </div>

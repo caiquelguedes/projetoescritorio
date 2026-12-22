@@ -2,7 +2,7 @@
 const BASE = process.env.API_URL ?? 'http://localhost:3001/api'
 const { STATUS_INSCRICAO } = require('../src/constants')
 
-async function requisitar(caminho, { metodo = 'GET', token, corpo } = {}) {
+async function tentativaRequisicao(caminho, { metodo = 'GET', token, corpo } = {}) {
   const resposta = await fetch(`${BASE}${caminho}`, {
     method: metodo,
     headers: {
@@ -11,14 +11,20 @@ async function requisitar(caminho, { metodo = 'GET', token, corpo } = {}) {
     },
     body: corpo ? JSON.stringify(corpo) : undefined,
   })
-  const dados = await resposta.json()
-  if (!resposta.ok) throw new Error(`${metodo} ${caminho}: ${dados.erro}`)
+  return { status: resposta.status, dados: await resposta.json() }
+}
+
+async function requisitar(caminho, opcoes = {}) {
+  const { status, dados } = await tentativaRequisicao(caminho, opcoes)
+  if (status >= 400) throw new Error(`${opcoes.metodo ?? 'GET'} ${caminho}: ${dados.erro}`)
   return dados
 }
 
 const SENHA_DEMO = 'senha123'
 const CPF_ANA = '111.444.777-35'
+const CPF_JOAO = '123.456.789-09'
 const CPF_CAEX = '32165498791'
+const CPF_ADMIN = '654.321.987-46'
 const CPF_CARLOS = '987.654.321-00'
 
 async function login(cpf, senha = SENHA_DEMO) {
@@ -26,13 +32,8 @@ async function login(cpf, senha = SENHA_DEMO) {
   return dados.token
 }
 
-async function tentativaLogin(corpo) {
-  const resposta = await fetch(`${BASE}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(corpo),
-  })
-  return { status: resposta.status, dados: await resposta.json() }
+function tentativaLogin(corpo) {
+  return tentativaRequisicao('/auth/login', { metodo: 'POST', corpo })
 }
 
 function conferir(condicao, mensagem) {
@@ -65,7 +66,9 @@ async function main() {
   )
 
   const ana = await login(CPF_ANA)
+  const joao = await login(CPF_JOAO)
   const caex = await login(CPF_CAEX)
+  const admin = await login(CPF_ADMIN)
   const carlos = await login(CPF_CARLOS)
 
   const loginSemSenha = await tentativaLogin({ cpf: CPF_ANA })
@@ -156,6 +159,58 @@ async function main() {
     `/inscricoes/certificados/${resultado.certificado.codigo}`,
   )
   conferir(verificado.discente.nome === 'Ana Beatriz Lima', 'certificado é verificável')
+
+  const recusadaAna = await requisitar('/projetos/prj-2/interesse', {
+    metodo: 'POST',
+    token: ana,
+  })
+  const negadaAdmin = await requisitar(`/caex/inscricoes/${recusadaAna.id}/negar`, {
+    metodo: 'PATCH',
+    token: admin,
+  })
+  conferir(
+    negadaAdmin.status === STATUS_INSCRICAO.NEGADO,
+    'administrador nega solicitação em em_contato',
+  )
+
+  const filtroNegadas = await requisitar('/caex/inscricoes?status=negado', { token: caex })
+  conferir(
+    filtroNegadas.some((item) => item.id === recusadaAna.id),
+    'solicitação negada aparece no filtro negado',
+  )
+
+  const relatorioNegada = await tentativaRequisicao(
+    `/inscricoes/${recusadaAna.id}/relatorio`,
+    {
+      metodo: 'POST',
+      token: ana,
+      corpo: { texto: 'Relatório que não deveria ser aceito após a negativa.' },
+    },
+  )
+  conferir(relatorioNegada.status === 409, 'relatório é bloqueado após negativa')
+
+  const recusadaJoao = await requisitar('/projetos/prj-3/interesse', {
+    metodo: 'POST',
+    token: joao,
+  })
+  const negadaCaex = await requisitar(`/caex/inscricoes/${recusadaJoao.id}/negar`, {
+    metodo: 'PATCH',
+    token: caex,
+  })
+  conferir(
+    negadaCaex.status === STATUS_INSCRICAO.NEGADO,
+    'CAEX nega solicitação em em_contato',
+  )
+  const negarNovamente = await tentativaRequisicao(
+    `/caex/inscricoes/${recusadaJoao.id}/negar`,
+    { metodo: 'PATCH', token: admin },
+  )
+  conferir(negarNovamente.status === 409, 'negar inscrição já negada é rejeitado')
+  const certificarNegada = await tentativaRequisicao(
+    `/caex/inscricoes/${recusadaJoao.id}/certificar`,
+    { metodo: 'PATCH', token: caex },
+  )
+  conferir(certificarNegada.status === 409, 'certificar inscrição negada é rejeitado')
 
   console.log('\nFluxo concluído com sucesso.')
 }

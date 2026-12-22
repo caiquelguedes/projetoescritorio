@@ -9,6 +9,7 @@ const {
   PERFIS_COORDENADORES,
   STATUS_PROJETO,
   STATUS_INSCRICAO,
+  STATUS_INSCRICAO_ENCERRADOS,
 } = require('../constants')
 
 const router = express.Router()
@@ -80,6 +81,10 @@ router.patch('/:id/retorno', (req, res) => {
     return res.status(403).json({ erro: 'Somente a coordenação do projeto pode fazer isso.' })
   }
 
+  if (STATUS_INSCRICAO_ENCERRADOS.includes(inscricao.status)) {
+    return res.status(409).json({ erro: 'Esta inscrição foi encerrada.' })
+  }
+
   const atualizada = store.atualizarInscricao(inscricao.id, {
     status: STATUS_INSCRICAO.AGUARDANDO_RETORNO,
     descricao: `${req.usuario.nome} marcou o projeto como aguardando retorno.`,
@@ -122,6 +127,9 @@ router.post('/:id/relatorio', exigirPerfil(PERFIL.DISCENTE), (req, res) => {
     return res.status(404).json({ erro: 'Inscrição não encontrada.' })
   }
 
+  if (STATUS_INSCRICAO_ENCERRADOS.includes(inscricao.status)) {
+    return res.status(409).json({ erro: 'Esta inscrição foi negada e não aceita relatório.' })
+  }
   if (inscricao.status === STATUS_INSCRICAO.CONCLUIDA) {
     return res.status(409).json({ erro: 'Esta inscrição já foi concluída.' })
   }

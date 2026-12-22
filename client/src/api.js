@@ -108,5 +108,6 @@ export const api = {
   emails: () => requisitar('/caex/emails'),
   liberarContato: (id) =>
     requisitar(`/caex/inscricoes/${id}/liberar-contato`, { metodo: 'PATCH' }),
+  negarInscricao: (id) => requisitar(`/caex/inscricoes/${id}/negar`, { metodo: 'PATCH' }),
   certificar: (id) => requisitar(`/caex/inscricoes/${id}/certificar`, { metodo: 'PATCH' }),
 }

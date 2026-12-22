@@ -6,6 +6,8 @@ const {
   PERFIS_GESTORES,
   STATUS_PROJETO,
   STATUS_INSCRICAO,
+  STATUS_INSCRICAO_ENCERRADOS,
+  STATUS_NEGAVEIS,
 } = require('../constants')
 
 const router = express.Router()
@@ -87,11 +89,44 @@ router.patch('/inscricoes/:id/liberar-contato', (req, res) => {
   return res.json(enriquecer(atualizada))
 })
 
+// CAEX ou administrador nega a solicitação e encerra a inscrição sem certificado.
+router.patch('/inscricoes/:id/negar', (req, res) => {
+  const inscricao = store.buscarInscricao(req.params.id)
+  if (!inscricao) return res.status(404).json({ erro: 'Inscrição não encontrada.' })
+
+  if (!STATUS_NEGAVEIS.includes(inscricao.status)) {
+    return res.status(409).json({ erro: 'Esta inscrição não pode ser negada no estado atual.' })
+  }
+
+  const atualizada = store.atualizarInscricao(inscricao.id, {
+    status: STATUS_INSCRICAO.NEGADO,
+    descricao: `${req.usuario.nome} negou a solicitação de ${inscricao.discente?.nome}.`,
+  })
+
+  store.registrarEmail({
+    para: inscricao.discente?.email ?? '',
+    assunto: `Solicitação negada: ${inscricao.projeto?.titulo}`,
+    corpo: `Olá, ${inscricao.discente?.nome}. O CAEX negou sua solicitação para o projeto "${inscricao.projeto?.titulo}". A inscrição foi encerrada e não há etapas pendentes.`,
+  })
+
+  store.adicionarNotificacao({
+    titulo: 'Solicitação negada',
+    mensagem: `${req.usuario.nome} negou a solicitação de ${inscricao.discente?.nome} para "${inscricao.projeto?.titulo}".`,
+    tipo: 'status',
+    inscricaoId: inscricao.id,
+  })
+
+  return res.json(enriquecer(atualizada))
+})
+
 // CAEX emite o certificado após o relatório final.
 router.patch('/inscricoes/:id/certificar', (req, res) => {
   const inscricao = store.buscarInscricao(req.params.id)
   if (!inscricao) return res.status(404).json({ erro: 'Inscrição não encontrada.' })
 
+  if (STATUS_INSCRICAO_ENCERRADOS.includes(inscricao.status)) {
+    return res.status(409).json({ erro: 'Esta inscrição foi encerrada por negativa.' })
+  }
   if (inscricao.status === STATUS_INSCRICAO.CONCLUIDA) {
     return res.status(409).json({ erro: 'O certificado desta inscrição já foi emitido.' })
   }

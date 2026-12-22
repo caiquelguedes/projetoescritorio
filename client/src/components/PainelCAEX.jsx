@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api'
-import { STATUS, STATUS_LABEL, isCoordenadorPotencial } from '../constants.js'
+import {
+  STATUS,
+  STATUS_INSCRICAO_ENCERRADOS,
+  STATUS_LABEL,
+  STATUS_NEGAVEIS,
+  isCoordenadorPotencial,
+} from '../constants.js'
 import RelatorioResumo from './RelatorioResumo.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
@@ -53,6 +59,9 @@ function Solicitacoes({ versao, onChange, avisar }) {
       if (tipo === 'contato') {
         await api.liberarContato(id)
         avisar('Contato da coordenação liberado e e-mails enviados.')
+      } else if (tipo === 'negar') {
+        await api.negarInscricao(id)
+        avisar('Solicitação negada. A inscrição foi encerrada e o discente foi notificado.')
       } else {
         const resultado = await api.certificar(id)
         avisar(`Certificado ${resultado.certificado.codigo} emitido com sucesso.`)
@@ -114,31 +123,52 @@ function Solicitacoes({ versao, onChange, avisar }) {
                   </button>
                 )}
 
-                {inscricao.relatorio && inscricao.status !== STATUS.CONCLUIDA && (
+                {STATUS_NEGAVEIS.includes(inscricao.status) && (
                   <button
                     type="button"
-                    className="botao botao--sucesso"
-                    onClick={() => executar(inscricao.id, 'certificado')}
-                    disabled={acao === `${inscricao.id}:certificado`}
+                    className="botao botao--perigo"
+                    onClick={() => executar(inscricao.id, 'negar')}
+                    disabled={acao === `${inscricao.id}:negar`}
                   >
-                    {acao === `${inscricao.id}:certificado`
-                      ? 'Emitindo...'
-                      : 'Emitir certificado'}
+                    {acao === `${inscricao.id}:negar` ? 'Negando...' : 'Negar solicitação'}
                   </button>
                 )}
 
-                {inscricao.contatoCoordenador && (
-                  <span className="info-linha">
-                    Coordenação: {inscricao.contatoCoordenador.nome} ·{' '}
-                    {inscricao.contatoCoordenador.email}
-                  </span>
-                )}
+                {inscricao.relatorio &&
+                  !STATUS_INSCRICAO_ENCERRADOS.includes(inscricao.status) &&
+                  inscricao.status !== STATUS.CONCLUIDA && (
+                    <button
+                      type="button"
+                      className="botao botao--sucesso"
+                      onClick={() => executar(inscricao.id, 'certificado')}
+                      disabled={acao === `${inscricao.id}:certificado`}
+                    >
+                      {acao === `${inscricao.id}:certificado`
+                        ? 'Emitindo...'
+                        : 'Emitir certificado'}
+                    </button>
+                  )}
+
+                {inscricao.contatoCoordenador &&
+                  !STATUS_INSCRICAO_ENCERRADOS.includes(inscricao.status) && (
+                    <span className="info-linha">
+                      Coordenação: {inscricao.contatoCoordenador.nome} ·{' '}
+                      {inscricao.contatoCoordenador.email}
+                    </span>
+                  )}
                 {inscricao.certificadoCodigo && (
                   <span className="info-linha">
                     Certificado: <strong>{inscricao.certificadoCodigo}</strong>
                   </span>
                 )}
               </div>
+
+              {inscricao.status === STATUS.NEGADO && (
+                <p className="alerta alerta--erro">
+                  Solicitação negada pelo CAEX: inscrição encerrada, sem etapas pendentes nem
+                  emissão de certificado.
+                </p>
+              )}
 
               {inscricao.relatorio && (
                 <div className="caixa-destaque">

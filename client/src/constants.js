@@ -8,8 +8,9 @@ export const PERFIL_LABEL = {
 
 // Vocabulário único de status de Projeto e de Inscrição (snake_case).
 // Estado do Projeto: STATUS_PROJETO | Estado da Inscrição: STATUS_INSCRICAO.
-// `admitido`, `negado` e `dispensado` são suportados na normalização, badges e
-// filtros, mas ainda não são transições implementadas no mock.
+// `negado` é produzido pela ação "Negar solicitação" do CAEX/administrador;
+// `admitido` e `dispensado` são suportados na normalização, badges e filtros,
+// mas ainda não são transições implementadas no mock.
 export const STATUS = {
   DISPONIVEL: 'disponivel',
   EM_CONTATO: 'em_contato',
@@ -62,6 +63,16 @@ export const STATUS_COR = {
   concluida: 'verde',
   concluido: 'verde',
 }
+
+// Estados terminais sem certificado: encerram a inscrição sem etapas pendentes.
+export const STATUS_INSCRICAO_ENCERRADOS = [STATUS.NEGADO, STATUS.DISPENSADO]
+
+// Origens permitidas para a ação "Negar solicitação".
+export const STATUS_NEGAVEIS = [
+  STATUS.EM_CONTATO,
+  STATUS.EM_ANDAMENTO,
+  STATUS.AGUARDANDO_RETORNO,
+]
 
 export const PERFIL_CAMPOS = {
   discente: ['matricula'],

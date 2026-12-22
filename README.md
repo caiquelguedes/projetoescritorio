@@ -42,7 +42,7 @@ O sistema reconhece **5 perfis** (`client/src/constants.js` → `PERFIL_LABEL`, 
 | `Discente` | Manifesta interesse no mural, acompanha a inscrição, envia o relatório final e consulta o certificado. |
 | `Docente` | Pode propor/coordenar projetos e marcar aguardando retorno. |
 | `Servidor` | Servidor **técnico-administrativo atuante na UFJF**; também pode propor/coordenar projetos e marcar aguardando retorno, nas mesmas condições de `Docente`. |
-| `CAEX` | Coordenação de Extensão: cadastra/libera projetos no mural, libera contato da coordenação, emite certificados e consulta notificações/auditoria. |
+| `CAEX` | Coordenação de Extensão: cadastra/libera projetos no mural, libera contato da coordenação, **nega solicitações**, emite certificados e consulta notificações/auditoria. |
 | `Administrador` | Compartilha as permissões administrativas do CAEX (ver abaixo). |
 
 Docente e servidor são os dois perfis elegíveis à coordenação de projetos, centralizados no helper `isCoordenadorPotencial(usuario)` e aplicados no filtro de coordenadores de `NovoProjeto`. O identificador institucional de cada perfil é exibido no cabeçalho (`Matrícula`, `SIAPE`, `Departamento`, `Setor`).
@@ -51,7 +51,7 @@ Docente e servidor são os dois perfis elegíveis à coordenação de projetos, 
 
 A ata define que administradores devem ter os mesmos acessos de professores, alunos e CAEX. Interpretação adotada no protótipo:
 
-- **Ações administrativas (iguais às do CAEX):** `administrador` e `caex` formam `PERFIS_GESTORES` no backend (`src/constants.js`), podendo criar/publicar projetos, liberar o contato da coordenação, emitir certificados, marcar notificações como lidas e consultar notificações e e-mails enviados. No Painel CAEX, ambos executam as mesmas ações em `NovoProjeto` e `Solicitacoes`.
+- **Ações administrativas (iguais às do CAEX):** `administrador` e `caex` formam `PERFIS_GESTORES` no backend (`src/constants.js`), podendo criar/publicar projetos, liberar o contato da coordenação, negar solicitações, emitir certificados, marcar notificações como lidas e consultar notificações e e-mails enviados. No Painel CAEX, ambos executam as mesmas ações em `NovoProjeto` e `Solicitacoes`.
 - **Visão de aluno:** `administrador` também tem acesso ao **Mural de projetos** (aba inicial), podendo explorar oportunidades e requisitos.
 - **Visões pessoais:** *Minhas inscrições* (`GET /inscricoes/minhas`, restrito a `discente`) e *Meus projetos* (`GET /projetos/meus`, restrito a `docente`/`servidor`) são vinculadas aos registros próprios da pessoa autenticada e, portanto, não se aplicam a um perfil administrativo. A supervisão geral de todas as inscrições e projetos é feita pelas abas administrativas do Painel CAEX.
 
@@ -125,6 +125,7 @@ Com a união, o compilador garante acesso seguro a `usuario.matricula` ou `usuar
 5. **Voltar como discente** (Ana): em *Minhas inscrições*, acompanhar a linha do tempo e enviar o **relatório final** (texto com mínimo de 20 caracteres, após `trim`, e anexo opcional). O nome do arquivo anexado aparece em *Minhas inscrições*, *Meus projetos* e *Solicitações*.
 6. **Voltar como CAEX**: em *Solicitações*, emitir o **certificado** → inscrição `concluida`, badge *Concluída* e código verificável; em *Minhas inscrições* o discente vê o modal do certificado. A verificação pública do certificado está em `GET /api/inscricoes/certificados/:codigo`.
 7. **Cadastrar projeto**: como CAEX, abrir *Novo projeto*, escolher coordenador docente/servidor e informar requisitos um por linha (linhas vazias e espaços são descartados). O projeto aparece no mural com status `disponivel`.
+8. **Negar solicitação** (CAEX ou Administrador): como outro discente (João, `123.456.789-09` / `senha123`), manifestar interesse em um projeto disponível; voltar como CAEX ou Administração, abrir *Solicitações* e clicar em **Negar solicitação** na inscrição `em_contato`. O status passa a `negado` (badge vermelho), a inscrição sai do filtro *Em contato* e aparece no filtro *Negado*, com registro de e-mail e notificação. Ao entrar como o discente, *Minhas inscrições* mostra o encerramento por negativa, a linha do tempo interrompida e **não** oferece o formulário de relatório (o backend também rejeita `POST /inscricoes/:id/relatorio` com `409`).
 
 ## Escopo e restrições (SIGA / UFJF)
 
@@ -161,9 +162,11 @@ O enum canônico está em `client/src/constants.js` (`STATUS`, `STATUS_PROJETO`,
 | **Inscrição** | `dispensado` | Dispensado | cinza |
 | **Inscrição** | `concluida` | Concluída | verde |
 
-**O que está implementado no mock:** as transições do fluxo principal — manifestar interesse → `em_contato` (inscrição), CAEX liberar contato → `em_andamento` (inscrição e projeto), coordenação marcar retorno → `aguardando_retorno` (inscrição e projeto), CAEX emitir certificado → `concluida` (inscrição) e `concluido` (projeto). Projeto recém-cadastrado entra como `disponivel`.
+**O que está implementado no mock:** as transições do fluxo principal — manifestar interesse → `em_contato` (inscrição), CAEX/administrador liberar contato → `em_andamento` (inscrição e projeto), coordenação marcar retorno → `aguardando_retorno` (inscrição e projeto), CAEX/administrador negar solicitação → `negado` (inscrição), CAEX/administrador emitir certificado → `concluida` (inscrição) e `concluido` (projeto). Projeto recém-cadastrado entra como `disponivel`.
 
-**`admitido`, `negado` e `dispensado`:** citados no relatório/recorte como estados possíveis de inscrição, são **suportados apenas na normalização, nos badges/labels, na linha do tempo e nos filtros** (`Solicitacoes`). Não são transições implementadas no mock nem há endpoints para produzi-los; a API real poderá emiti-los sem exigir mudanças no cliente.
+**Negação (`negado`):** `PATCH /caex/inscricoes/:id/negar` é permitido para `caex` e `administrador` a partir de `em_contato`, `em_andamento` ou `aguardando_retorno` (nunca após `concluida` ou `negado`). Encerra a inscrição, registra e-mail ao discente e notificação, remove as ações pendentes e bloqueia envio de relatório, retorno e certificado. O discente vê o badge *Negado* (vermelho), o alerta de encerramento e a linha do tempo interrompida.
+
+**`admitido` e `dispensado`:** citados no relatório/recorte como estados possíveis de inscrição, são **suportados na normalização, nos badges/labels, na linha do tempo e nos filtros** (`Solicitacoes`). Ainda não há transições nem endpoints no mock para produzi-los; a API real poderá emiti-los sem exigir mudanças no cliente.
 
 O mock ainda emite rótulos legados (com acento, maiúsculas ou espaços); `client/src/api.js` normaliza o campo `status` de **todas** as respostas de projeto e inscrição na borda HTTP, aceitando variações de acento, caixa e espaços/hífens, antes de entregar os dados aos componentes. Na integração com a API real UFJF, o backend deve adotar diretamente os códigos canônicos e a normalização pode ser reduzida a uma validação de contrato.
 
@@ -192,6 +195,7 @@ O mock ainda emite rótulos legados (com acento, maiúsculas ou espaços); `clie
 | `PATCH /caex/notificacoes/:id/lida` | CAEX, administrador | Marca notificação como lida |
 | `GET /caex/emails` | CAEX, administrador | Registro de e-mails simulados |
 | `PATCH /caex/inscricoes/:id/liberar-contato` | CAEX, administrador | Libera contato da coordenação → `em_andamento` |
+| `PATCH /caex/inscricoes/:id/negar` | CAEX, administrador | Nega solicitação em análise/andamento → `negado` (encerra a inscrição) |
 | `PATCH /caex/inscricoes/:id/certificar` | CAEX, administrador | Emite certificado após relatório → `concluida` |
 
 ## Estrutura

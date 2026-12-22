@@ -164,6 +164,12 @@
   color: #fff;
 }
 
+.botao--perigo {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+
 .botao--ghost {
   background: transparent;
 }
@@ -515,6 +521,10 @@
   gap: 6px;
 }
 
+.timeline--encerrada {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .timeline li {
   font-size: 11px;
   color: var(--suave);
@@ -560,6 +570,16 @@
 .timeline__feita .timeline__marca {
   background: var(--verde);
   border-color: var(--verde);
+}
+
+.timeline__encerramento {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.timeline__encerramento .timeline__marca {
+  background: #b91c1c;
+  border-color: #b91c1c;
 }
 
 .caixa-destaque,
